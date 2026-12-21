@@ -1282,18 +1282,104 @@ init(el,ctx){
 }};
 
 /* ---------- Groups of four ---------- */
+const BOARDS_HARD=[
+ [['___storm','BRAIN','FIRE','SNOW','THUNDER'],['___ball','ODD','PIN','MEAT','BASKET'],['Hidden body parts','SHINE','EARNEST','CHIPMUNK','ARMADA'],['Card games','WHIST','BRAG','SNAP','RUMMY']],
+ [['Things with teeth','COMB','SAW','ZIP','GEAR'],['Things with bills','DUCK','PELICAN','PLATYPUS','TOUCAN'],['Things with scales','FISH','SNAKE','DRAGON','JUSTICE'],['Things with keys','PIANO','LOCK','LAPTOP','FLORIDA']],
+ [['Sound like letters','BEE','SEA','TEA','EYE'],['Things you crack','CODE','JOKE','KNUCKLES','SAFE'],['___shell','EGG','NUT','BOMB','TORTOISE'],['Shades of green','LIME','MINT','JADE','OLIVE']],
+ [['End in a number','CANINE','OFTEN','PHONE','WEIGHT'],['Poker terms','FLUSH','BLIND','RIVER','CALL'],['Things you draw','BATH','CURTAINS','SWORD','BREATH'],['___bird','BLACK','BLUE','HUMMING','JAIL']],
+ [['Things with rings','SATURN','TREE','OLYMPICS','ONION'],['Things with layers','CAKE','LASAGNE','OGRE','PARFAIT'],['Things with trunks','ELEPHANT','CAR','PALM','BOXER'],['___hand','FARM','DECK','STAGE','BACK']],
+ [['Silent first letter','KNIFE','WRIST','PSALM','GNOME'],['Chess pieces','KNIGHT','ROOK','PAWN','BISHOP'],['Parts of a castle','MOAT','KEEP','TOWER','TURRET'],['___ship','FRIEND','HARD','SCHOLAR','RELATION']],
+ [['Dog commands','SIT','STAY','HEEL','FETCH'],['Parts of a shoe','SOLE','TONGUE','LACE','EYELET'],['Fish','PIKE','BASS','CARP','PERCH'],['___line','PUNCH','DEAD','SKY','HEAD']],
+ [['Things you roll','DICE','EYES','CREDITS','SLEEVES'],['Paper ___','WEIGHT','PLANE','CLIP','TIGER'],['Woodworking tools','SAW','CHISEL','LEVEL','MALLET'],['Palindromes','KAYAK','RADAR','CIVIC','ROTOR']],
+ [['Fictional detectives','HOLMES','POIROT','MARPLE','MORSE'],['___ code','AREA','DRESS','ZIP','BAR'],['Shades of red','RUBY','CRIMSON','SCARLET','CHERRY'],['Things with a crown','TOOTH','KING','TREE','HAT']],
+ [['Add S to the front','WORD','HOE','LICE','PEAR'],['Fruits','PLUM','FIG','KIWI','DATE'],['Spans of time','WEEK','MONTH','YEAR','DECADE'],['Golf clubs','IRON','WOOD','DRIVER','PUTTER']],
+ [['Things that bark','DOG','TREE','SEAL','FOX'],['___fish','STAR','SWORD','CAT','JELLY'],['___walk','MOON','SPACE','BOARD','SLEEP'],['Things with a pitch','TENT','SALES','VOICE','CRICKET']],
+ [['NATO alphabet','KILO','HOTEL','SIERRA','ZULU'],['Shakespeare characters','ROMEO','JULIET','HAMLET','OTHELLO'],['Awards','OSCAR','TONY','EMMY','GRAMMY'],['Dances','TANGO','FOXTROT','WALTZ','SALSA']]];
+
+const TRIVIA_M=[
+ ['Space','Which planet has the most known moons?','Saturn','Jupiter','Uranus','Neptune'],
+ ['Space','What is the largest moon of Saturn?','Titan','Enceladus','Rhea','Iapetus'],
+ ['Space','Which planet spins on its side?','Uranus','Neptune','Saturn','Venus'],
+ ['Space','What is the smallest planet in the solar system?','Mercury','Mars','Venus','Uranus'],
+ ['Geography','What is the capital of Switzerland?','Bern','Zurich','Geneva','Basel'],
+ ['Geography','What is the capital of Morocco?','Rabat','Casablanca','Marrakesh','Fez'],
+ ['Geography','What is the capital of Vietnam?','Hanoi','Ho Chi Minh City','Da Nang','Hue'],
+ ['Geography','What is the capital of Kenya?','Nairobi','Mombasa','Kisumu','Nakuru'],
+ ['Geography','What is the largest country in South America?','Brazil','Argentina','Peru','Colombia'],
+ ['Geography','In which ocean is the Mariana Trench?','Pacific','Atlantic','Indian','Southern'],
+ ['Geography','Which is the longest river in Europe?','Volga','Danube','Rhine','Dnieper'],
+ ['Geography','How many time zones does Russia have?','11','9','7','13'],
+ ['Geography','What is the tallest waterfall in the world?','Angel Falls','Niagara Falls','Victoria Falls','Iguazu Falls'],
+ ['Geography','In which country is Timbuktu?','Mali','Niger','Morocco','Chad'],
+ ['Science','Which element has the symbol K?','Potassium','Krypton','Calcium','Phosphorus'],
+ ['Science','Which element has the symbol W?','Tungsten','Titanium','Vanadium','Zinc'],
+ ['Science','What is the chemical symbol for lead?','Pb','Le','Ld','Pl'],
+ ['Science','What is the longest bone in the human body?','Femur','Tibia','Humerus','Fibula'],
+ ['Science','What is the hardest substance in the human body?','Tooth enamel','Bone','Dentin','Cartilage'],
+ ['Science','Which blood cells fight infection?','White blood cells','Red blood cells','Platelets','Plasma cells'],
+ ['Science','Who formulated the three laws of motion?','Isaac Newton','Galileo Galilei','Johannes Kepler','Nicolaus Copernicus'],
+ ['Science','Who developed the first licensed polio vaccine, in 1955?','Jonas Salk','Albert Sabin','Louis Pasteur','Edward Jenner'],
+ ['History','In what year did the French Revolution begin?','1789','1776','1799','1804'],
+ ['History','Which empire did Genghis Khan found?','Mongol','Ottoman','Persian','Byzantine'],
+ ['History','Who painted The Last Supper?','Leonardo da Vinci','Michelangelo','Caravaggio','Raphael'],
+ ['History','In what year did the first iPhone go on sale?','2007','2005','2008','2010'],
+ ['Culture','Who wrote One Hundred Years of Solitude?','Gabriel García Márquez','Isabel Allende','Jorge Luis Borges','Mario Vargas Llosa'],
+ ['Culture','Who composed The Four Seasons?','Antonio Vivaldi','Johann Sebastian Bach','George Frideric Handel','Joseph Haydn'],
+ ['Culture','How many symphonies did Beethoven complete?','Nine','Seven','Five','Twelve'],
+ ['Culture','Who was the Greek god of the sea?','Poseidon','Zeus','Hades','Apollo'],
+ ['Culture','What is the currency of Switzerland?','Swiss franc','Euro','Krone','Mark'],
+ ['Culture','What is the main language of Iran?','Persian','Arabic','Turkish','Urdu'],
+ ['Tech','What does GPU stand for?','Graphics Processing Unit','General Processing Unit','Graphical Program Utility','Grid Power Unit']];
+
+const TRIVIA_H=[
+ ['Geography','What is the capital of Kazakhstan?','Astana','Almaty','Bishkek','Tashkent'],
+ ['Geography','What is the capital of Myanmar?','Naypyidaw','Yangon','Mandalay','Bagan'],
+ ['Geography','What is the capital of Nigeria?','Abuja','Lagos','Kano','Ibadan'],
+ ['Geography','What is the capital of Bhutan?','Thimphu','Paro','Punakha','Kathmandu'],
+ ['Geography','What is the deepest lake in the world?','Lake Baikal','Lake Tanganyika','Lake Superior','Caspian Sea'],
+ ['Geography','Which country has the longest coastline?','Canada','Russia','Indonesia','Australia'],
+ ['Geography','What is the longest river in Asia?','Yangtze','Mekong','Ganges','Yellow River'],
+ ['Geography','Which desert covers much of Mongolia and northern China?','Gobi','Taklamakan','Karakum','Thar'],
+ ['Geography','Which country was formerly called Ceylon?','Sri Lanka','Myanmar','Thailand','Bangladesh'],
+ ['Geography','Which country was formerly called Siam?','Thailand','Cambodia','Laos','Myanmar'],
+ ['Science','What is the most abundant element in the universe?','Hydrogen','Helium','Oxygen','Carbon'],
+ ['Science','Who proposed the uncertainty principle?','Werner Heisenberg','Erwin Schrödinger','Niels Bohr','Paul Dirac'],
+ ['Science','What is the SI unit of electrical resistance?','Ohm','Volt','Ampere','Farad'],
+ ['Science','What is the atomic number of carbon?','6','12','8','4'],
+ ['Science','How many bones are in one human hand?','27','19','31','22'],
+ ['Science','Which planet has a day longer than its year?','Venus','Mercury','Mars','Jupiter'],
+ ['Science','Which gas makes up about 1% of Earth’s atmosphere?','Argon','Neon','Helium','Carbon dioxide'],
+ ['Science','What is the largest internal organ of the human body?','Liver','Brain','Lungs','Heart'],
+ ['Science','What does the c stand for in E = mc²?','The speed of light','A constant of charge','The mass of carbon','Kinetic energy'],
+ ['Science','About how many minutes does sunlight take to reach Earth?','8','1','20','60'],
+ ['History','In what year was the Battle of Hastings?','1066','1086','1016','1106'],
+ ['History','Which treaty set the peace terms with Germany after the First World War?','Treaty of Versailles','Peace of Westphalia','Treaty of Paris','Treaty of Utrecht'],
+ ['History','In what year did the Soviet Union dissolve?','1991','1989','1993','1987'],
+ ['History','Which Roman town was buried along with Pompeii in AD 79?','Herculaneum','Ostia','Paestum','Capua'],
+ ['History','Who was the first Roman emperor?','Augustus','Julius Caesar','Nero','Tiberius'],
+ ['History','Who wrote The Prince?','Niccolò Machiavelli','Thomas More','Erasmus','Dante Alighieri'],
+ ['Culture','Who wrote The Brothers Karamazov?','Fyodor Dostoevsky','Leo Tolstoy','Anton Chekhov','Nikolai Gogol'],
+ ['Culture','Who painted Girl with a Pearl Earring?','Johannes Vermeer','Rembrandt','Frans Hals','Jan Steen'],
+ ['Culture','Who composed the opera The Magic Flute?','Wolfgang Amadeus Mozart','Giuseppe Verdi','Richard Wagner','Giacomo Puccini'],
+ ['Culture','Which philosopher wrote Critique of Pure Reason?','Immanuel Kant','Georg Hegel','Friedrich Nietzsche','David Hume'],
+ ['Numbers','Who proved the incompleteness theorems?','Kurt Gödel','David Hilbert','Alan Turing','Bertrand Russell'],
+ ['Numbers','What is the hexadecimal number FF in decimal?','255','256','160','240'],
+ ['Numbers','What is 17 squared?','289','279','299','269'],
+ ['Numbers','What is the tenth prime number?','29','31','27','23']];
+
 const GC=[['#f0b429','#1b1b1b'],['#0f7d70','#fff'],['#2a4bd7','#fff'],['#ee8fb6','#1b1b1b']];
-const connect={id:'connect',name:'Groups of four',grp:3,col:'mus',desc:'Sixteen words hiding four connections.',
+const connect={id:'connect',name:'Groups of four',grp:3,col:'mus',desc:'Sixteen words hiding four connections.',levels:['Classic','Tricky'],
 rules:'Find four groups of four words that share something. Pick four and press Submit. Watch for red herrings: some words fit more than one idea, but only one arrangement uses all sixteen. Four mistakes and the board is over.',
 prev:`<svg viewBox="0 0 120 80">${range(16).map(i=>{const x=22+(i%4)*20,y=10+(i/4|0)*16;return `<rect x="${x}" y="${y}" width="17" height="12" rx="2.5" fill="currentColor" fill-opacity="${i<4?1:.22}"/>`}).join('')}</svg>`,
 init(el,ctx){
-  const S=ctx.saved,s=st('connect');let cn,words,miss,solvedK,tried;
+  const hard=Math.min(ctx.level,1)===1,BB=hard?BOARDS_HARD:BOARDS,ck=hard?'cnh':'cn';
+  const S=ctx.saved&&!!ctx.saved.hard===hard?ctx.saved:null,s=st('connect');let cn,words,miss,solvedK,tried;
   if(S){cn=S.cn;words=S.words;miss=S.miss;solvedK=S.solved;tried=new Set(S.tried)}
-  else{if(ctx.mode==='daily'||ctx.mode==='archive')cn=dayNum(ctx.day)%BOARDS.length;else if(ctx.mode==='weekly')cn=R(BOARDS.length);else{s.cn=((s.cn??-1)+1)%BOARDS.length;save();cn=s.cn}
-    words=shuf(BOARDS[cn].flatMap(g=>g.slice(1)));miss=0;solvedK=[];tried=new Set()}
-  const groups=BOARDS[cn].map((g,k)=>({n:g[0],w:g.slice(1),k}));
+  else{if(ctx.mode==='daily'||ctx.mode==='archive')cn=dayNum(ctx.day)%BB.length;else if(ctx.mode==='weekly')cn=R(BB.length);else{s[ck]=((s[ck]??-1)+1)%BB.length;save();cn=s[ck]}
+    words=shuf(BB[cn].flatMap(g=>g.slice(1)));miss=0;solvedK=[];tried=new Set()}
+  const groups=BB[cn].map((g,k)=>({n:g[0],w:g.slice(1),k}));
   const solved=solvedK.map(k=>groups[k]);let pick=new Set(),fresh=-1,shake=false;
-  const draw=()=>{el.innerHTML=`<p class="meta" style="text-align:center;margin-bottom:10px">Board ${cn+1} of ${BOARDS.length}</p><div>${solved.map(g=>`<div class="grp${g.k===fresh?' new':''}" style="background:${GC[g.k][0]};color:${GC[g.k][1]}"><b>${g.n}</b><span>${g.w.join(', ')}</span></div>`).join('')}</div>
+  const draw=()=>{el.innerHTML=`<p class="meta" style="text-align:center;margin-bottom:10px">${hard?'Tricky board':'Board'} ${cn+1} of ${BB.length}</p><div>${solved.map(g=>`<div class="grp${g.k===fresh?' new':''}" style="background:${GC[g.k][0]};color:${GC[g.k][1]}"><b>${g.n}</b><span>${g.w.join(', ')}</span></div>`).join('')}</div>
     <div class="cw">${words.map(w=>`<button data-w="${w}" class="${pick.has(w)?'on':''}${pick.has(w)&&shake?' shake':''}" aria-pressed="${pick.has(w)}">${w}</button>`).join('')}</div>
     <div class="dots">Mistakes left ${range(4-miss).map(()=>'<i></i>').join('')}</div>
     <div class="acts"><button class="btn" data-a="shuf">Shuffle</button><button class="btn" data-a="clr">Deselect</button><button class="btn pri" data-a="go">Submit</button></div>`;fresh=-1;shake=false};
@@ -1312,21 +1398,21 @@ init(el,ctx){
         if(miss>=4){groups.filter(g=>!solved.includes(g)).forEach(g=>{solved.push(g);solvedK.push(g.k)});words=[];pick.clear();draw();ctx.lose('Out of mistakes. The groups are shown above.')}
         else draw()}}};
   draw();
-  return{save:()=>({cn,words,miss,solved:solvedK,tried:[...tried]}),
+  return{save:()=>({hard,cn,words,miss,solved:solvedK,tried:[...tried]}),
     hint(d){if(d)return null;const g=groups.find(g=>!solved.includes(g));if(!g)return null;pick=new Set(g.w.slice(0,2));draw();return `${g.w[0]} and ${g.w[1]} belong in the same group. They are selected for you.`}};
 }};
 
 /* ---------- Trivia ---------- */
-const trivia={id:'trivia',name:'Trivia',grp:3,col:'tea',desc:'Ten questions across science, history and more.',
+const trivia={id:'trivia',name:'Trivia',grp:3,col:'tea',levels:['Easy','Medium','Hard'],desc:'Ten questions across science, history and more, in three difficulties.',
 rules:'Ten multiple-choice questions drawn at random from space, science, nature, geography, history, culture and numbers. Pick an answer to see if you were right, then move on. Every round is a fresh draw.',
 prev:`<svg viewBox="0 0 120 80"><rect x="30" y="8" width="60" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>${T(60,37,'?',26)}<rect x="30" y="52" width="28" height="9" rx="4.5" fill="currentColor"/><rect x="62" y="52" width="28" height="9" rx="4.5" fill="currentColor" fill-opacity=".35"/><rect x="30" y="64" width="28" height="9" rx="4.5" fill="currentColor" fill-opacity=".35"/><rect x="62" y="64" width="28" height="9" rx="4.5" fill="currentColor" fill-opacity=".35"/></svg>`,
 init(el,ctx){
-  const S=ctx.saved;let qi,k,score,opts,ans;
-  if(S){({qi,k,score,opts,ans}=S)}else{qi=shuf(range(TRIVIA.length)).slice(0,10);k=0;score=0;opts=null;ans=null}
-  const draw=()=>{const [cat,q,a,...w]=TRIVIA[qi[k]];if(!opts)opts=shuf([a,...w]);
+  const P=[TRIVIA,TRIVIA_M,TRIVIA_H][Math.min(ctx.level,2)],S=ctx.saved&&(ctx.saved.lv|0)===Math.min(ctx.level,2)?ctx.saved:null;let qi,k,score,opts,ans;
+  if(S){({qi,k,score,opts,ans}=S)}else{qi=shuf(range(P.length)).slice(0,10);k=0;score=0;opts=null;ans=null}
+  const draw=()=>{const [cat,q,a,...w]=P[qi[k]];if(!opts)opts=shuf([a,...w]);
     el.innerHTML=`<div class="tv"><p class="meta">Question ${k+1} of 10 · ${cat}</p><h3>${q}</h3><div class="to">${opts.map((o,i)=>`<button data-o="${i}">${o}</button>`).join('')}</div><div class="row"><button class="btn pri" data-n="1" hidden>${k===9?'See score':'Next question'}</button></div></div>`;
     ctx.status(`Score ${score} of ${k}`);if(ans!=null)show(ans,false)};
-  const show=(i,count)=>{const right=TRIVIA[qi[k]][2],b=el.querySelector(`[data-o="${i}"]`);
+  const show=(i,count)=>{const right=P[qi[k]][2],b=el.querySelector(`[data-o="${i}"]`);
     el.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(opts[+x.dataset.o]===right)x.classList.add('ok')});
     if(opts[i]!==right)b.classList.add('no');
     if(count){if(opts[i]===right){score++;ctx.fx('good')}else ctx.fx('bad')}
@@ -1336,8 +1422,8 @@ init(el,ctx){
       k++;opts=null;ans=null;draw();return}
     if(b.dataset.o===undefined||b.disabled)return;ans=+b.dataset.o;show(ans,true)};
   draw();
-  return{save:()=>({qi,k,score,opts,ans}),
-    hint(d){if(d||ans!=null)return null;const right=TRIVIA[qi[k]][2],wr=[...el.querySelectorAll('[data-o]')].filter(b=>!b.disabled&&opts[+b.dataset.o]!==right);if(wr.length<3)return null;shuf(wr).slice(0,2).forEach(b=>b.disabled=true);return 'Two wrong answers are out.'},
+  return{save:()=>({lv:Math.min(ctx.level,2),qi,k,score,opts,ans}),
+    hint(d){if(d||ans!=null)return null;const right=P[qi[k]][2],wr=[...el.querySelectorAll('[data-o]')].filter(b=>!b.disabled&&opts[+b.dataset.o]!==right);if(wr.length<3)return null;shuf(wr).slice(0,2).forEach(b=>b.disabled=true);return 'Two wrong answers are out.'},
     key(e){if(['1','2','3','4'].includes(e.key)){const b=el.querySelectorAll('[data-o]')[+e.key-1];b&&b.click()}else if(e.key==='Enter'){const n=el.querySelector('[data-n]:not([hidden])');n&&n.click()}}};
 }};
 
