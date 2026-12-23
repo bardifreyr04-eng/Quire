@@ -17,6 +17,7 @@ It works offline after the first visit. Progress, streaks and badges are saved o
 
 - `index.html`: the whole app (markup, styles and code in one file)
 - `manifest.webmanifest`, `icons/`: home screen name and icon
+- `fonts/`: Archivo, the app's typeface (SIL Open Font License)
 - `sw.js`: offline support. Bump `VERSION` in it whenever `index.html` changes, so installed copies update.
 
 ## Updating
