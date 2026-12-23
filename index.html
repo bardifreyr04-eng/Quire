@@ -306,6 +306,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
   <label class="tg"><span>Reduce motion</span><input type="checkbox" id="optRm"></label>
   <label class="tg"><span>Sound and vibration</span><input type="checkbox" id="optSnd"></label>
   <button class="mi" id="helloAgain">See the welcome again</button>
+  <p class="note" id="ver"></p>
   <button class="btn pri wide" id="setClose">Done</button>
 </div></div>
 <div id="cardSheet" class="sheet" hidden><div class="sbox" role="dialog" aria-label="Today’s results card">
@@ -2322,9 +2323,13 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
+const VER='5';$('#ver').textContent=`Version ${VER}`;
+let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>{if(!document.hidden)r.update().catch(()=>{})};chk();document.addEventListener('visibilitychange',chk);setInterval(chk,6e5)}).catch(()=>{}));
+  $('#tabs').addEventListener('click',()=>setTimeout(swap,0))}
 }
-
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
