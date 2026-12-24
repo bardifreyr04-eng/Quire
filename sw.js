@@ -1,6 +1,6 @@
 // Quire service worker: keeps the app working offline.
 // Bump VERSION here (and VER in index.html) whenever index.html changes: open apps then reload themselves.
-const VERSION = 'quire-v5';
+const VERSION = 'quire-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'fonts/archivo.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
