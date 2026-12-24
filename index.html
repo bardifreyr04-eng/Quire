@@ -903,6 +903,7 @@ h1,h2,h3{text-wrap:balance}
 .nact.n3{grid-auto-flow:row;grid-template-columns:auto 1fr 1fr}
 .nppl button>b{font-weight:850;opacity:.75}
 .nset .nall{white-space:nowrap;flex:none}
+.nrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.nrow:empty{display:none}.nrow .ntm{margin-top:0}
 </style>
 <script>
 {
@@ -2820,6 +2821,9 @@ const XMAS=/(?<![hm])jól|Grýlu|Þorláksmess|christmas|santa claus/i,xmas=()=>
 /* its own Icelandic set, not a translation; keys start with i */
 const isl=()=>(nplay&&nq?nq.cfg.lang:ncfg().lang)==='is',L=(en,is)=>isl()?is:en,ntops=l=>l==='is'?NTI:NT;
 const plu=(n,a,b)=>n%10===1&&n%100!==11?a:b;
+/* questions that need choices to be fair; the rest are asked open in the mixed setting */
+const CHO=[new Set([4,22,26,33,34,91,103,136,138,147]),new Set([3,5,6,7,13,16,18,19,20,33,34,35,36,37,38,39,45,48,51,56,64,72,73,74,79,87,88,89,94,98,100,101,108,109,110,116,121,122,125,126,128,130,133,136,137,138,141,159,161,162,171,172,175,181,186,189,190,192,195,197,198,199,201,203,208,211,212,213,219,236,238,239,241,244,250,257,258,259,260,263,265,269,280,287]),new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,19,20,21,22,23,25,26,29,30,33,35,36,38,39,40,42,43,44,45,46,47,48,49,50,53,55,58,59,61,66,67,68,69,70,73,74,75,76,77,78,80,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,103,104,105,107,108,109,110,111,116,117,118,119,121,122,123,124,125,126,127,128,131,132,133,134,136,137,138,139,140,141,146,147,149,150,151,152,153,157,158,159,160,161,162,163,164,165,166,167,168,169,170,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,189])];
+const nneed=k=>{const {lv,q}=nQ(k);if(k[0]==='i')return CHO[lv].has(+k.split(':')[1]);const a=q[2],num=/^[\d.,−-]/.test(a);return /\bof these\b|\bhow often\b|about how/i.test(q[1])||a.length>=22||(num&&(lv>0||parseFloat(a.replace(/,/g,''))>12)&&q[0]!=='Numbers')||(lv===2&&q[0]!=='Culture')};
 const BANKI=[
 [["Ísland","Hver er stærsti jökull Íslands?","Vatnajökull","Langjökull","Hofsjökull","Mýrdalsjökull"],
  ["Ísland","Hver er hæsti tindur Íslands?","Hvannadalshnjúkur","Hekla","Snæfell","Herðubreið"],
@@ -3450,7 +3454,7 @@ const BANKI=[
 const NKEY='quire-night',nesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NBACK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 let nq=null,nplay=false,ntime=null,nfrom='library',nlock=null;
-const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',turn:0,opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
+const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',turn:0,ch:null,opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));if(!stats.night.ch)stats.night.ch=stats.night.opts===false?'no':'all';stats.night.opts=stats.night.ch!=='no';return stats.night};
 const nQ=k=>{const is=k[0]==='i',[l,i]=k.replace('i','').split(':').map(Number);return{lv:l,q:(is?BANKI:BANK)[l][i]}};
 const ntk=c=>c.lang==='is'?'topis':'top';
 const npool=c=>{const xm=xmas(),L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[],I=c.lang==='is',tp=I&&c.topis||c.top;L.forEach(l=>(I?BANKI:BANK)[l].forEach((q,i)=>{if(tp.includes(q[0])&&(xm||!XMAS.test(q[1]))&&(c.opts||!/\bof these\b/i.test(q[1])))o.push((I?'i':'')+l+':'+i)}));return o};
@@ -3467,11 +3471,12 @@ function npick(c,n,used,lastT,lap){lap=lap||1;let lw=0;const pool=npool(c),out=[
     const tp=shuf([...new Set(from.map(k=>nQ(k).q[0]))]).sort((a,b)=>(a===last)-(b===last)||(cnt[a]||0)-(cnt[b]||0))[0];
     const k=shuf(from.filter(x=>nQ(x).q[0]===tp))[0];out.push(k);taken.add(k);cnt[tp]=(cnt[tp]||0)+1;last=tp}
   return out}
-const nitem=k=>({k,o:shuf(nQ(k).q.slice(2)),m:[],tr:[]});
+const nitem=(k,cf)=>({k,o:shuf(nQ(k).q.slice(2)),m:[],tr:[],c:cf.ch==='mix'?nneed(k):!!cf.opts});
+const nopt=x=>x.c==null?!!nq.cfg.opts:x.c;
 /* taking turns: names answer in the order written, a miss passes the question on */
 const nturn=(q,i)=>q.who[(i+q.qs[i].tr.length)%q.who.length];
-const nset=x=>x.m.length>0||x.tr.length>=nq.who.length||(nq.cfg.opts&&x.tr.filter(y=>y.a!==null).length>=3);
-function ntry(ok,a){const q=nq,x=q.qs[q.i];if(nset(x))return;const p=nturn(q,q.i);if(ok)x.m=[p];else x.tr.push({p,a});fx(ok?'good':'bad');q.ph=q.cfg.opts&&!nset(x)?'q':'a';nsave();nstage()}
+const nset=x=>x.m.length>0||x.tr.length>=nq.who.length||(nopt(x)&&x.tr.filter(y=>y.a!==null).length>=3);
+function ntry(ok,a){const q=nq,x=q.qs[q.i];if(nset(x))return;const p=nturn(q,q.i);if(ok)x.m=[p];else x.tr.push({p,a});fx(ok?'good':'bad');q.ph=nopt(x)&&!nset(x)?'q':'a';nsave();nstage()}
 const nlen=(c,n)=>{const w=c.who.length;if(!c.turn||w<2)return Math.min(c.len,n);const up=Math.ceil(c.len/w)*w;return up<=n?up:Math.floor(n/w)*w||n};
 const nsave=()=>store(NKEY,nq);
 const npts=n=>(nq.carry[n]||0)+nq.qs.filter(x=>!x.tb&&x.m.includes(n)).length,ntb=n=>nq.qs.filter(x=>x.tb&&x.m.includes(n)).length;
@@ -3498,13 +3503,13 @@ function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'
    <div class="card"><div class="sh2"><b>${L('How you play','Leikreglur')}</b></div>
     <p class="nlab">${L('Who answers','Hver svarar')}</p>${nseg('turn',[[0,L('Everyone','Allir')],[1,L('Take turns','Til skiptis')]],c.turn)}
     ${c.turn?`<p class="meta">${L('Each question is for one player. If they miss it, the next name can steal the point, and so on down the list.','Hver spurning er ætluð einum. Ef svarið er rangt má næsti á listanum stela stiginu og svo koll af kolli.')}</p>`:''}
-    <label class="tg"><span>${L('Read out four choices','Lesa upp fjóra svarmöguleika')}</span><input type="checkbox" id="nopts" ${c.opts?'checked':''}></label>
+    <p class="nlab">${L('Four choices (A, B, C, D)','Svarmöguleikar (A, B, C, D)')}</p>${nseg('ch',[['all',L('Always','Alltaf')],['mix',L('When needed','Þegar þarf')],['no',L('Never','Aldrei')]],c.ch)}${c.ch==='mix'?`<p class="meta">${L('Tricky ones, like years, get choices. The rest are asked open.','Snúnar spurningar, eins og ártöl, fá svarmöguleika. Hinar eru opnar.')}</p>`:''}
     ${c.turn?'':`<p class="nlab">${L('Give the answers','Svörin koma')}</p>${nseg('at',[['each',L('After each one','Eftir hverja')],['end',L('All at the end','Öll í lokin')]],c.at)}`}
     <p class="nlab">${L('Timer','Tímamörk')}</p>${nseg('sec',[[0,L('Off','Engin')],[15,'15 s'],[30,'30 s'],[60,'60 s']],c.sec)}</div>
   </div></div><div class="nfoot"><div><p id="nsum">${few?L('Taking turns needs at least two names','Það þarf minnst tvö nöfn til að svara til skiptis'):!c[TK].length?L('Pick at least one topic','Veldu að minnsta kosti einn flokk'):len<c.len?L(`Only ${len} question${len===1?'':'s'} match, so that’s the length`,`Aðeins ${len} ${plu(len,'spurning passar','spurningar passa')} við valið`):c.turn&&len%c.who.length===0?L(`${len} questions, ${len/c.who.length} each`,`${len} ${plu(len,'spurning','spurningar')}, ${len/c.who.length} á mann`):L(`${len} questions, about ${mins} minutes`,`${len} spurningar, um ${mins} ${plu(mins,'mínúta','mínútur')}`)}</p><button class="btn pri" data-na="start" ${n&&!few?'':'disabled style="opacity:.4"'}>${carry?L('Start next round','Hefja næstu umferð'):live?L('Start a new quiz','Hefja nýjan leik'):L('Start','Byrja')}</button></div></div>`}
 function nstart(){const c=ncfg();const f=$('#nname');if(f&&f.value.trim())nadd(f.value);
   const tn=c.turn&&c.who.length>1;if(c.turn&&!tn){nsetup();return}const ks=npick(c,nlen(c,npool(c).length),null,'',tn?c.who.length:1);if(!ks.length)return;
-  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{lang:c.lang,top:c[ntk(c)].slice(),lv:c.lv,opts:c.opts,at:tn?'each':c.at,turn:tn?1:0,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
+  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{lang:c.lang,top:c[ntk(c)].slice(),lv:c.lv,opts:c.opts,ch:c.ch,at:tn?'each':c.at,turn:tn?1:0,sec:c.sec},qs:ks.map(k=>nitem(k,c)),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
 function nadd(v){const c=ncfg();v=v.trim().replace(/\s+/g,' ').slice(0,16);if(!v||c.who.length>=8)return;if(!c.who.some(x=>x.toLowerCase()===v.toLowerCase())){c.who.push(v);save()}}
 function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
   if(q.over)return nresult();
@@ -3515,17 +3520,19 @@ function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
   const tn=q.cfg.turn&&!x.tb;if(tn)return nturns(x,lv,Q,n,bar);
   const can=x.tb?x.tb:q.who,lastA=ans&&q.i===q.qs.length-1;
   el.innerHTML=`<div class="nplay">${bar(x.tb?L('Tie-break','Bráðabani'):ans&&end?`${L('Answer','Svar')} ${q.i+1} ${L('of','af')} ${n}`:`${L('Question','Spurning')} ${q.i+1} ${L('of','af')} ${n}`,x.tb?100:100*(q.i+(ans?1:0))/n)}<div class="nmid"><p class="cat">${Q[0]} · ${L(NLV[lv],['Létt','Miðlungs','Erfitt'][lv])}</p><h2>${Q[1]}</h2>
-   ${q.cfg.opts&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>${L('Answer','Rétt svar')}</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">${L('First to call out the right answer wins','Sá sem kallar fyrst upp rétt svar vinnur')}: ${can.map(nesc).join(L(' or ',' eða '))}.</p>`:''}
-   ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}
+   ${nopt(x)&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>${L('Answer','Rétt svar')}</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">${L('First to call out the right answer wins','Sá sem kallar fyrst upp rétt svar vinnur')}: ${can.map(nesc).join(L(' or ',' eða '))}.</p>`:''}
+   <div class="nrow">${q.cfg.ch==='mix'&&!nopt(x)&&!ans&&!x.tb?`<button class="ntm" data-na="give">${L('Give four choices','Gefa svarmöguleika')}</button>`:''}
+   ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}</div>
    ${ans&&can.length?`<div class="nwho"><p>${x.tb?L('Who got it first?','Hver var á undan?'):L('Who got it right?','Hverjir voru með rétt?')}</p><div>${can.map(p=>`<button data-nm="${q.who.indexOf(p)}" class="${x.m.includes(p)?'on':''}" aria-pressed="${x.m.includes(p)}"><span>${nesc(p)}</span><b>${x.tb?'':npts(p)}</b></button>`).join('')}</div></div>`:''}</div>
    <div class="nact ${ans||(q.i&&!x.tb)?'nb':''}">${(q.i||ans)&&!x.tb?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:x.tb&&ans?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:''}<button class="btn pri" data-na="next">${ans?(lastA?L('See the result','Sjá úrslit'):end?L('Next answer','Næsta svar'):L('Next question','Næsta spurning')):end&&!x.tb?(q.i===q.qs.length-1?L('Finish questions','Ljúka spurningum'):L('Next question','Næsta spurning')):L('Show answer','Sýna svar')}</button></div></div>`}
-function nturns(x,lv,Q,n,bar){const q=nq,w=q.who.length,over=nset(x),ans=q.ph==='a',opt=q.cfg.opts,p=over?null:nturn(q,q.i),steal=x.tr.length>0,rest=range(w).slice(x.tr.length+1).map(k=>q.who[(q.i+k)%w]),last=q.i===q.qs.length-1;
+function nturns(x,lv,Q,n,bar){const q=nq,w=q.who.length,over=nset(x),ans=q.ph==='a',opt=nopt(x),p=over?null:nturn(q,q.i),steal=x.tr.length>0,rest=range(w).slice(x.tr.length+1).map(k=>q.who[(q.i+k)%w]),last=q.i===q.qs.length-1;
   const head=over?(x.m.length?(steal?L(`${nesc(x.m[0])} stole the point`,`${nesc(x.m[0])} stal stiginu`):L(`${nesc(x.m[0])} got it`,`${nesc(x.m[0])} fær stig`)):L('Nobody got it','Enginn náði þessu')):steal?L(`${nesc(p)} can steal`,`${nesc(p)} getur stolið`):L(`${nesc(p)} answers`,`${nesc(p)} svarar`);
   const sub=over?'':rest.length&&!(opt&&x.tr.filter(y=>y.a!==null).length>=2)?L('Then ','Svo ')+rest.slice(0,2).map(nesc).join(', ')+(rest.length>2?L(` and ${rest.length-2} more`,` og ${rest.length-2} í viðbót`):''):L('Last chance','Síðasti séns');
   const h=bar(`${L('Question','Spurning')} ${q.i+1} ${L('of','af')} ${n}`,100*(q.i+(over?1:0))/n);
   $('#night').innerHTML=`<div class="nplay">${steal||over||ans?h.replace(/<button data-na="swap">.*?<\/button>/,'<i></i>'):h}<div class="nmid"><div class="nturn${over&&!x.m.length?' no':''}"><b>${head}</b>${sub?`<span>${sub}</span>`:''}</div><p class="cat">${Q[0]} · ${L(NLV[lv],['Létt','Miðlungs','Erfitt'][lv])}</p><h2>${Q[1]}</h2>
    ${opt?`<ul class="nopt">${x.o.map((o,i)=>{const miss=x.tr.some(y=>y.a===o);return over?`<li class="${o===Q[2]?'ok':'dim'}${miss?' miss':''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`:`<li class="tp"><button data-no="${i}" ${miss?'disabled class="miss"':''}><b>${'ABCD'[i]}</b><span>${o}</span></button></li>`}).join('')}</ul>${over?'':`<p class="lead">${L('Tap the answer they give.','Ýttu á svarið sem er gefið.')}</p>`}`:ans?`<div class="nans"><span>${over?L('Answer','Rétt svar'):L('Answer, for your eyes only','Rétt svar, aðeins fyrir þig')}</span><b>${Q[2]}</b></div>`:''}
-   ${!over&&q.cfg.sec?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}
+   <div class="nrow">${q.cfg.ch==='mix'&&!nopt(x)&&!ans&&!over?`<button class="ntm" data-na="give">${L('Give four choices','Gefa svarmöguleika')}</button>`:''}
+   ${!over&&q.cfg.sec?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}</div>
    ${over?`<div class="nwho nqsc"><div>${q.who.map(y=>`<div class="${x.m.includes(y)?'on':''}"><span>${nesc(y)}</span><b>${npts(y)}</b></div>`).join('')}</div></div>`:''}</div>
    <div class="nact ${over||opt?'nb':ans?'n3':q.i?'nb':''}">${q.i||steal||ans?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:''}${over?`<button class="btn pri" data-na="next">${last?L('See the result','Sjá úrslit'):L('Next question','Næsta spurning')}</button>`:opt?`<button class="btn" data-na="miss" ${q.i||steal?'':'style="grid-column:1/-1"'}>${L('No answer, pass it on','Ekkert svar, næsti')}</button>`:ans?`<button class="btn" data-na="miss">${L('Wrong','Rangt')}</button><button class="btn pri" data-na="hit">${L('Right','Rétt')}</button>`:`<button class="btn pri" data-na="next">${L('Show answer','Sýna svar')}</button>`}</div></div>`}
 function nresult(){const q=nq,r=nrank(),n=q.qs.filter(x=>!x.tb).length,t=r.length?ntop():[],zero=r.length&&!r[0].p,carried=Object.keys(q.carry).some(k=>q.carry[k]);
@@ -3543,7 +3550,7 @@ function nnext(){const q=nq,x=q.qs[q.i],last=q.i===q.qs.length-1,end=q.cfg.at===
   else if(last){q.over=true;fx('win');if(q.who.length&&npts(ntop()[0])&&(ntop().length===1))setTimeout(confetti,150)}
   else{q.i++;q.ph=end?'a':'q'}
   nsave();nstage();scrollTo(0,0)}
-function nprev(){const q=nq,tx=q.qs[q.i];if(q.cfg.turn&&!tx.tb){if(tx.m.length)tx.m=[];else if(tx.tr.length)tx.tr.pop();else if(q.ph==='a')q.ph='q';else if(q.i){q.i--;q.ph='a';nsave();nstage();scrollTo(0,0);return}if(q.cfg.opts)q.ph='q';nsave();nstage();return}
+function nprev(){const q=nq,tx=q.qs[q.i];if(q.cfg.turn&&!tx.tb){if(tx.m.length)tx.m=[];else if(tx.tr.length)tx.tr.pop();else if(q.ph==='a')q.ph='q';else if(q.i){q.i--;q.ph='a';nsave();nstage();scrollTo(0,0);return}if(nopt(tx))q.ph='q';nsave();nstage();return}
   const end=q.cfg.at==='end'&&!tx.tb;
   if(q.ph==='b'){q.ph='q'}
   else if(q.ph==='a'){if(!end)q.ph='q';else if(q.i)q.i--;else{q.ph='b';q.i=q.qs.length-1}}
@@ -3567,14 +3574,13 @@ $('#night').addEventListener('click',e=>{const b=e.target.closest('button');if(!
     case 'resume':nplay=true;show('night');break;
     case 'pause':nplay=false;nstop();awake(false);show('night');break;
     case 'next':nnext();break;case 'hit':ntry(true);break;case 'miss':ntry(false,null);break;case 'prev':nprev();break;
-    case 'timer':ntimer(b);break;
-    case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({lang:q.cfg.lang,top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k);nsave();nstage()}else{b.textContent=L('No more left','Ekki fleiri til')}break}
-    case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({lang:nq.cfg.lang,top:ntops(nq.cfg.lang),lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
+    case 'give':nq.qs[nq.i].c=true;nsave();nstage();break;case 'timer':ntimer(b);break;
+    case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({lang:q.cfg.lang,top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k,q.cfg);nsave();nstage()}else{b.textContent=L('No more left','Ekki fleiri til')}break}
+    case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({lang:nq.cfg.lang,top:ntops(nq.cfg.lang),lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k,nq.cfg),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
     case 'fixlast':nq.over=false;nq.i=nq.qs.length-1;nq.ph='a';nsave();nstage();scrollTo(0,0);break;
     case 'again':{const o={};nq.who.forEach(n=>{o[n]=npts(n)});c.carry=nq.who.length?o:null;save();nq=null;nsave();nplay=false;awake(false);show('night');break}
     case 'done':nq=null;nsave();nplay=false;awake(false);if(nfrom==='detail')showDetail('trivia');else show('library')}});
 $('#night').addEventListener('submit',e=>{e.preventDefault();const f=$('#nname'),v=f.value;f.value='';nadd(v);nsetup();$('#nname')&&$('#nname').focus()});
-$('#night').addEventListener('change',e=>{if(e.target.id==='nopts'){ncfg().opts=e.target.checked;save();nsetup()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='night'&&nplay&&nq&&!nq.over)awake(true)});
 document.addEventListener('click',e=>{const n=e.target.closest('[data-night]');if(n)openNight(n.dataset.night)});
 
@@ -3605,7 +3611,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='12';$('#ver').textContent=`Version ${VER}`;
+const VER='13';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
