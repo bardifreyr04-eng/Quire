@@ -2815,6 +2815,8 @@ $('#share').addEventListener('click',openCard);
 /* ---------- quiz night: one person reads, everyone else answers ---------- */
 const NT=['Space','Science','Nature','Geography','History','Culture','Sport','Tech','Numbers'],NLV=['Easy','Medium','Hard'],BANK=[TRIVIA,TRIVIA_M,TRIVIA_H];
 const NTI=['Ísland','Landafræði','Saga','Vísindi','Náttúra','Menning','Íþróttir','Viðskipti','Matur'];
+/* Christmas questions only come up from 1 December to 6 January */
+const XMAS=/(?<![hm])jól|Grýlu|Þorláksmess|christmas|santa claus/i,xmas=()=>{const d=new Date(),m=d.getMonth();return m===11||m===0&&d.getDate()<=6};
 /* its own Icelandic set, not a translation; keys start with i */
 const isl=()=>(nplay&&nq?nq.cfg.lang:ncfg().lang)==='is',L=(en,is)=>isl()?is:en,ntops=l=>l==='is'?NTI:NT;
 const plu=(n,a,b)=>n%10===1&&n%100!==11?a:b;
@@ -3451,7 +3453,7 @@ let nq=null,nplay=false,ntime=null,nfrom='library',nlock=null;
 const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',turn:0,opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
 const nQ=k=>{const is=k[0]==='i',[l,i]=k.replace('i','').split(':').map(Number);return{lv:l,q:(is?BANKI:BANK)[l][i]}};
 const ntk=c=>c.lang==='is'?'topis':'top';
-const npool=c=>{const L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[],I=c.lang==='is',tp=I&&c.topis||c.top;L.forEach(l=>(I?BANKI:BANK)[l].forEach((q,i)=>{if(tp.includes(q[0])&&(c.opts||!/\bof these\b/i.test(q[1])))o.push((I?'i':'')+l+':'+i)}));return o};
+const npool=c=>{const xm=xmas(),L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[],I=c.lang==='is',tp=I&&c.topis||c.top;L.forEach(l=>(I?BANKI:BANK)[l].forEach((q,i)=>{if(tp.includes(q[0])&&(xm||!XMAS.test(q[1]))&&(c.opts||!/\bof these\b/i.test(q[1])))o.push((I?'i':'')+l+':'+i)}));return o};
 const nseen=k=>{const s=stats.seen||(stats.seen={}),[l,i]=k.split(':'),a=s.host||(s.host=[]);if(l[0]==='i'){if(!a.includes(k))a.push(k);save();return}const b=s['tv'+l]||(s['tv'+l]=[]);if(!a.includes(k))a.push(k);if(!b.includes(+i))b.push(+i);save()};
 /* spread over the topics, fresh questions first, never the same topic twice running if it can be helped */
 function npick(c,n,used,lastT,lap){lap=lap||1;let lw=0;const pool=npool(c),out=[],cnt={};let last=lastT||'';const taken=new Set(used||[]);
@@ -3603,7 +3605,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='10';$('#ver').textContent=`Version ${VER}`;
+const VER='11';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
