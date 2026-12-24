@@ -888,6 +888,21 @@ h1,h2,h3{text-wrap:balance}
 .nmid .lead{font-size:18px;margin:10px 0 0}
 .nrev{margin-top:20px}.nrev summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .nrev ol{margin:6px 0 0;padding-left:26px;display:grid;gap:12px;font-size:16px}.nrev li b{display:block;font-weight:800}
+.nturn{background:var(--mus);color:#1b1b1b;border-radius:16px;padding:12px 16px;margin-bottom:20px}
+.nturn b{display:block;font-size:24px;font-weight:850;font-stretch:80%;line-height:1.1;overflow-wrap:anywhere}
+.nturn span{display:block;font-size:15px;margin-top:3px;overflow-wrap:anywhere}
+.nturn.no{background:rgba(255,255,255,.15);color:#fff}
+.nopt li.tp{display:block;padding:0;background:none;min-height:0}
+.nopt button{width:100%;border:0;text-align:left;color:#fff;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;min-height:54px;padding:8px 16px;border-radius:14px;background:rgba(255,255,255,.15);font-size:18px;font-weight:600}
+.nopt button:active{background:rgba(255,255,255,.3)}
+.nopt button.miss{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.nopt .miss span{text-decoration:line-through}
+.nwho.nqsc div div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;border-radius:12px;padding:4px 14px;background:rgba(255,255,255,.15);font-weight:650}
+.nwho.nqsc div div span{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.nwho.nqsc div div.on{background:var(--mus);color:#1b1b1b}
+.nact.n3{grid-auto-flow:row;grid-template-columns:auto 1fr 1fr}
+.nppl button>b{font-weight:850;opacity:.75}
+.nset .nall{white-space:nowrap;flex:none}
 </style>
 <script>
 {
@@ -3085,24 +3100,29 @@ const BANKI=[
 const NKEY='quire-night',nesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NBACK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 let nq=null,nplay=false,ntime=null,nfrom='library',nlock=null;
-const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
+const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',turn:0,opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
 const nQ=k=>{const is=k[0]==='i',[l,i]=k.replace('i','').split(':').map(Number);return{lv:l,q:(is?BANKI:BANK)[l][i]}};
 const ntk=c=>c.lang==='is'?'topis':'top';
 const npool=c=>{const L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[],I=c.lang==='is',tp=I&&c.topis||c.top;L.forEach(l=>(I?BANKI:BANK)[l].forEach((q,i)=>{if(tp.includes(q[0])&&(c.opts||!/\bof these\b/i.test(q[1])))o.push((I?'i':'')+l+':'+i)}));return o};
 const nseen=k=>{const s=stats.seen||(stats.seen={}),[l,i]=k.split(':'),a=s.host||(s.host=[]);if(l[0]==='i'){if(!a.includes(k))a.push(k);save();return}const b=s['tv'+l]||(s['tv'+l]=[]);if(!a.includes(k))a.push(k);if(!b.includes(+i))b.push(+i);save()};
 /* spread over the topics, fresh questions first, never the same topic twice running if it can be helped */
-function npick(c,n,used,lastT){const pool=npool(c),out=[],cnt={};let last=lastT||'';const taken=new Set(used||[]);
+function npick(c,n,used,lastT,lap){lap=lap||1;let lw=0;const pool=npool(c),out=[],cnt={};let last=lastT||'';const taken=new Set(used||[]);
   let seen=new Set((stats.seen||{}).host||[]);
   for(let s=0;s<n;s++){
     const free=pool.filter(k=>!taken.has(k));if(!free.length)break;
     let from=free.filter(k=>!seen.has(k));
     if(!from.length){const p=new Set(pool);stats.seen.host=stats.seen.host.filter(k=>!p.has(k)||taken.has(k));save();seen=new Set(stats.seen.host);from=free}
-    const want=c.lv==='up'?Math.min(2,Math.floor(3*s/n)):c.lv==='mix'?Math.random()*3|0:null;
+    if(s%lap===0)lw=Math.random()*3|0;const want=c.lv==='up'?Math.min(2,Math.floor(3*(s-s%lap)/n)):c.lv==='mix'?lw:null;
     if(want!==null){const x=from.filter(k=>nQ(k).lv===want);if(x.length)from=x;else if(c.lv==='up'){const y=free.filter(k=>nQ(k).lv===want);if(y.length)from=y}}
     const tp=shuf([...new Set(from.map(k=>nQ(k).q[0]))]).sort((a,b)=>(a===last)-(b===last)||(cnt[a]||0)-(cnt[b]||0))[0];
     const k=shuf(from.filter(x=>nQ(x).q[0]===tp))[0];out.push(k);taken.add(k);cnt[tp]=(cnt[tp]||0)+1;last=tp}
   return out}
-const nitem=k=>({k,o:shuf(nQ(k).q.slice(2)),m:[]});
+const nitem=k=>({k,o:shuf(nQ(k).q.slice(2)),m:[],tr:[]});
+/* taking turns: names answer in the order written, a miss passes the question on */
+const nturn=(q,i)=>q.who[(i+q.qs[i].tr.length)%q.who.length];
+const nset=x=>x.m.length>0||x.tr.length>=nq.who.length||(nq.cfg.opts&&x.tr.filter(y=>y.a!==null).length>=3);
+function ntry(ok,a){const q=nq,x=q.qs[q.i];if(nset(x))return;const p=nturn(q,q.i);if(ok)x.m=[p];else x.tr.push({p,a});fx(ok?'good':'bad');q.ph=q.cfg.opts&&!nset(x)?'q':'a';nsave();nstage()}
+const nlen=(c,n)=>{const w=c.who.length;if(!c.turn||w<2)return Math.min(c.len,n);const up=Math.ceil(c.len/w)*w;return up<=n?up:Math.floor(n/w)*w||n};
 const nsave=()=>store(NKEY,nq);
 const npts=n=>(nq.carry[n]||0)+nq.qs.filter(x=>!x.tb&&x.m.includes(n)).length,ntb=n=>nq.qs.filter(x=>x.tb&&x.m.includes(n)).length;
 const nrank=()=>nq.who.map(n=>({n,p:npts(n),t:ntb(n)})).sort((a,b)=>b.p-a.p||b.t-a.t);
@@ -3113,26 +3133,28 @@ const PREVN=`<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="1" y="3" width
 function openNight(from){nfrom=from;nplay=false;nq=load(NKEY);show('night')}
 function renderNight(){if(nplay&&nq)nstage();else nsetup()}
 const nseg=(key,arr,v,cls)=>`<div class="seg ${cls||''}" role="group">${arr.map(([x,t])=>`<button data-nk="${key}" data-nv="${x}" class="${String(x)===String(v)?'on':''}" aria-pressed="${String(x)===String(v)}">${t}</button>`).join('')}</div>`;
-function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'',live=nq&&!nq.over,n=npool(c).length,len=Math.min(c.len,n),T=ntops(c.lang),TK=ntk(c),I=c.lang==='is',carry=c.carry&&c.who.some(x=>c.carry[x]);
+function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'',live=nq&&!nq.over,n=npool(c).length,len=nlen(c,n),few=c.turn&&c.who.length<2,T=ntops(c.lang),TK=ntk(c),I=c.lang==='is',carry=c.carry&&c.who.some(x=>c.carry[x]);
   const mins=Math.max(1,Math.round(len*(c.at==='end'?1.25:1)*(c.sec===60?1.4:.85)));
   el.innerHTML=`<div class="nset"><header class="vbar"><div class="wrap"><button class="ib nbk" data-na="leave" aria-label="${L('Back','Til baka')}">${NBACK}</button><h2${L('',' style="font-size:clamp(30px,10vw,46px)"')}>${L('Quiz night','Spurningakvöld')}</h2></div></header><div class="wrap">
    ${live?`<div class="card"><div class="sh2"><b>${L('Quiz in progress','Leikur í gangi')}</b><span>${L('Question','Spurning')} ${Math.min(nq.i+1,nq.qs.length)} ${L('of','af')} ${nq.qs.length}</span></div><button class="btn pri" data-na="resume">${L('Continue','Halda áfram')}</button></div>`:`<p class="meta">${L('You read the questions out loud, your friends answer, and Quire keeps score.','Þú lest spurningarnar upphátt, vinirnir svara og Quire telur stigin.')}</p>`}
    <div class="card"><div class="sh2"><b>${L('Language','Tungumál')}</b></div>${nseg('lang',[['en','English'],['is','Íslenska']],c.lang)}</div>
    <div class="card"><div class="sh2"><b>${L('Who’s playing?','Hverjir spila?')}</b><span>${c.who.length?c.who.length+L(c.who.length===1?' name':' names',c.who.length===1?' nafn':' nöfn'):L('Optional','Valfrjálst')}</span></div>
-    <div class="nppl">${c.who.map((x,i)=>`<button data-nx="${i}" aria-label="${L('Remove','Fjarlægja')} ${nesc(x)}"><span>${nesc(x)}</span><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`).join('')}</div>
+    <div class="nppl">${c.who.map((x,i)=>`<button data-nx="${i}" aria-label="${L('Remove','Fjarlægja')} ${nesc(x)}">${c.turn?`<b>${i+1}</b>`:''}<span>${nesc(x)}</span><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`).join('')}</div>
     ${c.who.length<8?`<form class="nadd" id="nform"><input id="nname" maxlength="16" placeholder="${L('Player or team name','Nafn eða lið')}" aria-label="${L('Player or team name','Nafn á leikmanni eða liði')}" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${nesc(draft)}"><button class="btn">${L('Add','Bæta við')}</button></form>`:`<p class="meta">${L('Eight is the most. Try playing in teams.','Átta er hámarkið. Prófið að spila í liðum.')}</p>`}
-    ${carry?`<div class="sh2"><p class="meta">${L('Scores carry on from the last round.','Stigin halda áfram frá síðustu umferð.')}</p><button class="nall" data-na="zero">${L('Start from zero','Byrja á núlli')}</button></div>`:!c.who.length?`<p class="meta">${L('Leave this empty to just ask questions without scores.','Slepptu nöfnunum ef þú vilt bara spyrja án stiga.')}</p>`:''}</div>
+    ${carry?`<div class="sh2"><p class="meta">${L('Scores carry on from the last round.','Stigin halda áfram frá síðustu umferð.')}</p><button class="nall" data-na="zero">${L('Start from zero','Byrja á núlli')}</button></div>`:few?`<p class="meta">${L('Add at least two names. The order you add them is the order they answer.','Bættu við að minnsta kosti tveimur nöfnum. Þau svara í sömu röð og þau eru skrifuð.')}</p>`:!c.who.length?`<p class="meta">${L('Leave this empty to just ask questions without scores.','Slepptu nöfnunum ef þú vilt bara spyrja án stiga.')}</p>`:''}</div>
    <div class="card"><div class="sh2"><b>${L('Topics','Efnisflokkar')}</b><button class="nall" data-na="all">${c[TK].length===T.length?L('Clear all','Hreinsa'):L('Select all','Velja alla')}</button></div><div class="ntop">${T.map(t=>`<button data-nt="${t}" class="${c[TK].includes(t)?'on':''}" aria-pressed="${c[TK].includes(t)}">${t}</button>`).join('')}</div></div>
    <div class="card"><div class="sh2"><b>${L('Difficulty','Erfiðleikastig')}</b></div>${nseg('lv',[[0,L('Easy','Létt')],[1,L('Medium','Miðlungs')],[2,L('Hard','Erfitt')]],c.lv)}${nseg('lv',[['mix',L('Mixed','Blandað')],['up',L('Gets harder','Þyngist')]],c.lv)}</div>
    <div class="card"><div class="sh2"><b>${L('Questions','Fjöldi spurninga')}</b></div>${nseg('len',[[5,5],[10,10],[15,15],[20,20],[30,30]],c.len)}</div>
    <div class="card"><div class="sh2"><b>${L('How you play','Leikreglur')}</b></div>
+    <p class="nlab">${L('Who answers','Hver svarar')}</p>${nseg('turn',[[0,L('Everyone','Allir')],[1,L('Take turns','Til skiptis')]],c.turn)}
+    ${c.turn?`<p class="meta">${L('Each question is for one player. If they miss it, the next name can steal the point, and so on down the list.','Hver spurning er ætluð einum. Ef svarið er rangt má næsti á listanum stela stiginu og svo koll af kolli.')}</p>`:''}
     <label class="tg"><span>${L('Read out four choices','Lesa upp fjóra svarmöguleika')}</span><input type="checkbox" id="nopts" ${c.opts?'checked':''}></label>
-    <p class="nlab">${L('Give the answers','Svörin koma')}</p>${nseg('at',[['each',L('After each one','Eftir hverja')],['end',L('All at the end','Öll í lokin')]],c.at)}
+    ${c.turn?'':`<p class="nlab">${L('Give the answers','Svörin koma')}</p>${nseg('at',[['each',L('After each one','Eftir hverja')],['end',L('All at the end','Öll í lokin')]],c.at)}`}
     <p class="nlab">${L('Timer','Tímamörk')}</p>${nseg('sec',[[0,L('Off','Engin')],[15,'15 s'],[30,'30 s'],[60,'60 s']],c.sec)}</div>
-  </div></div><div class="nfoot"><div><p id="nsum">${!c[TK].length?L('Pick at least one topic','Veldu að minnsta kosti einn flokk'):len<c.len?L(`Only ${len} question${len===1?'':'s'} match, so that’s the length`,`Aðeins ${len} ${plu(len,'spurning passar','spurningar passa')} við valið`):L(`${len} questions, about ${mins} minutes`,`${len} spurningar, um ${mins} ${plu(mins,'mínúta','mínútur')}`)}</p><button class="btn pri" data-na="start" ${n?'':'disabled style="opacity:.4"'}>${carry?L('Start next round','Hefja næstu umferð'):live?L('Start a new quiz','Hefja nýjan leik'):L('Start','Byrja')}</button></div></div>`}
+  </div></div><div class="nfoot"><div><p id="nsum">${few?L('Taking turns needs at least two names','Það þarf minnst tvö nöfn til að svara til skiptis'):!c[TK].length?L('Pick at least one topic','Veldu að minnsta kosti einn flokk'):len<c.len?L(`Only ${len} question${len===1?'':'s'} match, so that’s the length`,`Aðeins ${len} ${plu(len,'spurning passar','spurningar passa')} við valið`):c.turn&&len%c.who.length===0?L(`${len} questions, ${len/c.who.length} each`,`${len} ${plu(len,'spurning','spurningar')}, ${len/c.who.length} á mann`):L(`${len} questions, about ${mins} minutes`,`${len} spurningar, um ${mins} ${plu(mins,'mínúta','mínútur')}`)}</p><button class="btn pri" data-na="start" ${n&&!few?'':'disabled style="opacity:.4"'}>${carry?L('Start next round','Hefja næstu umferð'):live?L('Start a new quiz','Hefja nýjan leik'):L('Start','Byrja')}</button></div></div>`}
 function nstart(){const c=ncfg();const f=$('#nname');if(f&&f.value.trim())nadd(f.value);
-  const ks=npick(c,c.len);if(!ks.length)return;
-  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{lang:c.lang,top:c[ntk(c)].slice(),lv:c.lv,opts:c.opts,at:c.at,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
+  const tn=c.turn&&c.who.length>1;if(c.turn&&!tn){nsetup();return}const ks=npick(c,nlen(c,npool(c).length),null,'',tn?c.who.length:1);if(!ks.length)return;
+  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{lang:c.lang,top:c[ntk(c)].slice(),lv:c.lv,opts:c.opts,at:tn?'each':c.at,turn:tn?1:0,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
 function nadd(v){const c=ncfg();v=v.trim().replace(/\s+/g,' ').slice(0,16);if(!v||c.who.length>=8)return;if(!c.who.some(x=>x.toLowerCase()===v.toLowerCase())){c.who.push(v);save()}}
 function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
   if(q.over)return nresult();
@@ -3140,12 +3162,22 @@ function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
   const bar=(t,p)=>`<div class="nbar"><button data-na="pause" aria-label="${L('Back to setup','Til baka í stillingar')}">${NBACK}</button><b>${t}</b>${q.ph==='q'&&!x.tb?`<button data-na="swap">${L('Swap question','Skipta út')}</button>`:'<i></i>'}</div><div class="nprog"><i style="width:${p}%"></i></div>`;
   if(q.ph==='b'){el.innerHTML=`<div class="nplay">${bar(L('Answers','Svörin'),100)}<div class="nmid" style="justify-content:center"><h2>${L('That was the last question','Þá eru spurningarnar búnar')}</h2><p class="lead">${q.who.length?L('Swap answer sheets if you’re playing on paper, then go through them together.','Skiptist á svarblöðum ef þið spilið á blaði og farið svo yfir svörin saman.'):L('Now go through the answers together.','Nú farið þið yfir svörin saman.')}</p></div><div class="nact nb"><button class="btn" data-na="prev">${L('Back','Til baka')}</button><button class="btn pri" data-na="next">${L('Start the answers','Fara yfir svörin')}</button></div></div>`;return}
   if(!ans)nseen(x.k);
+  const tn=q.cfg.turn&&!x.tb;if(tn)return nturns(x,lv,Q,n,bar);
   const can=x.tb?x.tb:q.who,lastA=ans&&q.i===q.qs.length-1;
   el.innerHTML=`<div class="nplay">${bar(x.tb?L('Tie-break','Bráðabani'):ans&&end?`${L('Answer','Svar')} ${q.i+1} ${L('of','af')} ${n}`:`${L('Question','Spurning')} ${q.i+1} ${L('of','af')} ${n}`,x.tb?100:100*(q.i+(ans?1:0))/n)}<div class="nmid"><p class="cat">${Q[0]} · ${L(NLV[lv],['Létt','Miðlungs','Erfitt'][lv])}</p><h2>${Q[1]}</h2>
    ${q.cfg.opts&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>${L('Answer','Rétt svar')}</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">${L('First to call out the right answer wins','Sá sem kallar fyrst upp rétt svar vinnur')}: ${can.map(nesc).join(L(' or ',' eða '))}.</p>`:''}
    ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}
    ${ans&&can.length?`<div class="nwho"><p>${x.tb?L('Who got it first?','Hver var á undan?'):L('Who got it right?','Hverjir voru með rétt?')}</p><div>${can.map(p=>`<button data-nm="${q.who.indexOf(p)}" class="${x.m.includes(p)?'on':''}" aria-pressed="${x.m.includes(p)}"><span>${nesc(p)}</span><b>${x.tb?'':npts(p)}</b></button>`).join('')}</div></div>`:''}</div>
    <div class="nact ${ans||(q.i&&!x.tb)?'nb':''}">${(q.i||ans)&&!x.tb?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:x.tb&&ans?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:''}<button class="btn pri" data-na="next">${ans?(lastA?L('See the result','Sjá úrslit'):end?L('Next answer','Næsta svar'):L('Next question','Næsta spurning')):end&&!x.tb?(q.i===q.qs.length-1?L('Finish questions','Ljúka spurningum'):L('Next question','Næsta spurning')):L('Show answer','Sýna svar')}</button></div></div>`}
+function nturns(x,lv,Q,n,bar){const q=nq,w=q.who.length,over=nset(x),ans=q.ph==='a',opt=q.cfg.opts,p=over?null:nturn(q,q.i),steal=x.tr.length>0,rest=range(w).slice(x.tr.length+1).map(k=>q.who[(q.i+k)%w]),last=q.i===q.qs.length-1;
+  const head=over?(x.m.length?(steal?L(`${nesc(x.m[0])} stole the point`,`${nesc(x.m[0])} stal stiginu`):L(`${nesc(x.m[0])} got it`,`${nesc(x.m[0])} fær stig`)):L('Nobody got it','Enginn náði þessu')):steal?L(`${nesc(p)} can steal`,`${nesc(p)} getur stolið`):L(`${nesc(p)} answers`,`${nesc(p)} svarar`);
+  const sub=over?'':rest.length&&!(opt&&x.tr.filter(y=>y.a!==null).length>=2)?L('Then ','Svo ')+rest.slice(0,2).map(nesc).join(', ')+(rest.length>2?L(` and ${rest.length-2} more`,` og ${rest.length-2} í viðbót`):''):L('Last chance','Síðasti séns');
+  const h=bar(`${L('Question','Spurning')} ${q.i+1} ${L('of','af')} ${n}`,100*(q.i+(over?1:0))/n);
+  $('#night').innerHTML=`<div class="nplay">${steal||over||ans?h.replace(/<button data-na="swap">.*?<\/button>/,'<i></i>'):h}<div class="nmid"><div class="nturn${over&&!x.m.length?' no':''}"><b>${head}</b>${sub?`<span>${sub}</span>`:''}</div><p class="cat">${Q[0]} · ${L(NLV[lv],['Létt','Miðlungs','Erfitt'][lv])}</p><h2>${Q[1]}</h2>
+   ${opt?`<ul class="nopt">${x.o.map((o,i)=>{const miss=x.tr.some(y=>y.a===o);return over?`<li class="${o===Q[2]?'ok':'dim'}${miss?' miss':''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`:`<li class="tp"><button data-no="${i}" ${miss?'disabled class="miss"':''}><b>${'ABCD'[i]}</b><span>${o}</span></button></li>`}).join('')}</ul>${over?'':`<p class="lead">${L('Tap the answer they give.','Ýttu á svarið sem er gefið.')}</p>`}`:ans?`<div class="nans"><span>${over?L('Answer','Rétt svar'):L('Answer, for your eyes only','Rétt svar, aðeins fyrir þig')}</span><b>${Q[2]}</b></div>`:''}
+   ${!over&&q.cfg.sec?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}
+   ${over?`<div class="nwho nqsc"><div>${q.who.map(y=>`<div class="${x.m.includes(y)?'on':''}"><span>${nesc(y)}</span><b>${npts(y)}</b></div>`).join('')}</div></div>`:''}</div>
+   <div class="nact ${over||opt?'nb':ans?'n3':q.i?'nb':''}">${q.i||steal||ans?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:''}${over?`<button class="btn pri" data-na="next">${last?L('See the result','Sjá úrslit'):L('Next question','Næsta spurning')}</button>`:opt?`<button class="btn" data-na="miss" ${q.i||steal?'':'style="grid-column:1/-1"'}>${L('No answer, pass it on','Ekkert svar, næsti')}</button>`:ans?`<button class="btn" data-na="miss">${L('Wrong','Rangt')}</button><button class="btn pri" data-na="hit">${L('Right','Rétt')}</button>`:`<button class="btn pri" data-na="next">${L('Show answer','Sýna svar')}</button>`}</div></div>`}
 function nresult(){const q=nq,r=nrank(),n=q.qs.filter(x=>!x.tb).length,t=r.length?ntop():[],zero=r.length&&!r[0].p,carried=Object.keys(q.carry).some(k=>q.carry[k]);
   const list=a=>a.length<3?a.map(nesc).join(L(' and ',' og ')):`${a.slice(0,-1).map(nesc).join(', ')} ${L('and','og')} ${nesc(a[a.length-1])}`;
   const tie=r.length>1&&t.length>1&&!zero;
@@ -3161,7 +3193,8 @@ function nnext(){const q=nq,x=q.qs[q.i],last=q.i===q.qs.length-1,end=q.cfg.at===
   else if(last){q.over=true;fx('win');if(q.who.length&&npts(ntop()[0])&&(ntop().length===1))setTimeout(confetti,150)}
   else{q.i++;q.ph=end?'a':'q'}
   nsave();nstage();scrollTo(0,0)}
-function nprev(){const q=nq,end=q.cfg.at==='end'&&!q.qs[q.i].tb;
+function nprev(){const q=nq,tx=q.qs[q.i];if(q.cfg.turn&&!tx.tb){if(tx.m.length)tx.m=[];else if(tx.tr.length)tx.tr.pop();else if(q.ph==='a')q.ph='q';else if(q.i){q.i--;q.ph='a';nsave();nstage();scrollTo(0,0);return}if(q.cfg.opts)q.ph='q';nsave();nstage();return}
+  const end=q.cfg.at==='end'&&!tx.tb;
   if(q.ph==='b'){q.ph='q'}
   else if(q.ph==='a'){if(!end)q.ph='q';else if(q.i)q.i--;else{q.ph='b';q.i=q.qs.length-1}}
   else if(q.i){q.i--;if(!end)q.ph='a'}
@@ -3174,6 +3207,7 @@ $('#night').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(d.nx!=null){c.who.splice(+d.nx,1);save();nsetup();return}
   if(d.nt){const K=ntk(c);c[K]=c[K].includes(d.nt)?c[K].filter(x=>x!==d.nt):[...c[K],d.nt];save();nsetup();return}
   if(d.nk){c[d.nk]=/^\d+$/.test(d.nv)?+d.nv:d.nv;save();nsetup();return}
+  if(d.no!=null){const x=nq.qs[nq.i],o=x.o[+d.no];ntry(o===nQ(x.k).q[2],o);return}
   if(d.nm!=null){const x=nq.qs[nq.i],p=nq.who[+d.nm];const had=x.m.includes(p);if(x.tb)x.m=had?[]:[p];else x.m=had?x.m.filter(y=>y!==p):[...x.m,p];fx(had?'tap':'good');nsave();const y=scrollY;nstage();scrollTo(0,y);return}
   switch(d.na){
     case 'leave':nstop();if(nfrom==='detail')showDetail('trivia');else show('library');break;
@@ -3182,7 +3216,7 @@ $('#night').addEventListener('click',e=>{const b=e.target.closest('button');if(!
     case 'start':nstart();break;
     case 'resume':nplay=true;show('night');break;
     case 'pause':nplay=false;nstop();awake(false);show('night');break;
-    case 'next':nnext();break;case 'prev':nprev();break;
+    case 'next':nnext();break;case 'hit':ntry(true);break;case 'miss':ntry(false,null);break;case 'prev':nprev();break;
     case 'timer':ntimer(b);break;
     case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({lang:q.cfg.lang,top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k);nsave();nstage()}else{b.textContent=L('No more left','Ekki fleiri til')}break}
     case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({lang:nq.cfg.lang,top:ntops(nq.cfg.lang),lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
@@ -3221,7 +3255,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='8';$('#ver').textContent=`Version ${VER}`;
+const VER='9';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
