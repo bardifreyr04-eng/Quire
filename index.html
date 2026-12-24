@@ -55,10 +55,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   <header class="vbar"><div class="wrap"><h2>Puzzles</h2></div></header>
   <div class="wrap">
     <div class="card qk"><div class="sh2" style="display:flex"><b>How long have you got?</b></div><div><button class="btn" data-min="2">2 min</button><button class="btn" data-min="5">5 min</button><button class="btn" data-min="10">10 min</button></div></div>
+    <button class="qnc" data-night="library" id="qnc"><i></i><span><b>Quiz night</b><span>Ask your friends. You pick the topics.</span></span></button>
     <div id="contWrap" hidden></div>
     <div id="shelfs"></div>
   </div>
 </section>
+<section id="night" hidden></section>
 <section id="closing" hidden><div class="wrap">
   <div id="clStamp"></div><h2 id="clH"></h2><p class="lead" id="clP"></p>
   <ul id="clList"></ul><div class="strk" id="clStrk"></div><div id="clNext"></div>
@@ -215,7 +217,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 <section id="detail" hidden>
   <header class="dhero"><div class="wrap"><button class="dback" data-go="library" aria-label="Back to all puzzles"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="dFav" aria-label="Favourite" aria-pressed="false"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.800z"/></svg></button><div id="dpic"></div><h2 id="dname"></h2><p id="ddesc"></p></div></header>
   <div class="wrap dbody">
-    <div class="dplay"><div class="seg" id="dlv"></div><p class="meta" id="dmsg"></p><button class="btn pri big" id="dPlay">Play</button><button class="btn" id="dLearn">Learn with a guided game</button></div>
+    <div class="dplay"><div class="seg" id="dlv"></div><p class="meta" id="dmsg"></p><button class="btn pri big" id="dPlay">Play</button><button class="btn" id="dLearn">Learn with a guided game</button><button class="btn big" id="dNight" data-night="detail" style="order:3" hidden>Host a quiz night</button></div>
     <h3>How it works</h3><ul class="how" id="dhow"></ul>
     <h3>Your record</h3><div class="dstats" id="dstats"></div>
   </div>
@@ -818,6 +820,74 @@ h1,h2,h3{text-wrap:balance}
 .pad button:active,.kb button:active{transform:translateY(2px);box-shadow:none}
 .to .ok,.to .no,.cw .on{box-shadow:none}
 #closing .strk{padding:18px 0}
+/* ---------- quiz night ---------- */
+.qnc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;margin-top:10px;border:0;text-align:left;background:var(--tea);color:#fff;border-radius:var(--card);padding:16px 18px 21px;box-shadow:var(--edge)}
+.qnc:active{transform:translateY(2px)}
+.qnc svg{width:64px;height:auto;display:block}
+.qnc b{display:block;font-size:23px;font-weight:850;font-stretch:80%;line-height:1.1}
+.qnc span{display:block;font-size:15px;margin-top:3px}
+#night{--g:var(--tea)}
+#night .nset{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#night .nset .card{margin-top:10px;display:grid;gap:12px}
+#night .nset .vbar .wrap{justify-content:flex-start}
+.nbk{margin-left:-10px}
+.nset .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.nset .seg button{padding:0 4px;min-height:44px}
+.nset .seg.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.nlab{font-size:15px;font-weight:650;margin:0 0 -4px}
+.ntop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ntop button{border:0;min-height:48px;border-radius:12px;background:var(--fill);color:var(--mut);font-weight:650;font-size:15px;padding:0 4px}
+.ntop .on{background:var(--tea);color:#fff}
+.sh2 .nall{border:0;background:none;color:var(--ink);font-weight:650;font-size:15px;min-height:44px;margin:-10px -8px -10px 0;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.nadd input{min-width:0;min-height:50px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;padding:0 16px}
+.nadd input::placeholder{color:var(--mut);opacity:1}
+.nadd input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.nppl{display:flex;flex-wrap:wrap;gap:8px}.nppl:empty{display:none}
+.nppl button{border:0;min-height:44px;border-radius:12px;background:var(--tea);color:#fff;font-weight:650;font-size:16px;padding:0 12px 0 14px;display:flex;align-items:center;gap:8px;max-width:100%}
+.nppl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nset .meta{margin:0;font-size:15px;color:var(--mut)}
+.nset .tg{background:none;padding:0;min-height:44px;font-size:16px}
+.nfoot{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.nfoot>div{max-width:648px;margin:0 auto;display:grid;gap:8px}
+.nfoot p{margin:0;text-align:center;font-size:14px;color:var(--mut)}
+.nfoot .btn{width:100%;min-height:56px;font-size:18px}
+.nplay{background:var(--tea);color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.nplay>*{width:100%;max-width:680px;margin-inline:auto}
+.nbar{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0 8px}
+.nbar button{border:0;background:none;color:#fff;min-height:44px;min-width:44px;font-weight:650;font-size:15px;display:grid;place-items:center;padding:0}
+.nbar b{font-size:19px;font-weight:800;font-stretch:82%}
+.nprog{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:8px 16px 0;width:auto!important;align-self:stretch;overflow:hidden}
+.nprog i{display:block;height:100%;background:#fff;border-radius:3px}
+.nmid{flex:1;padding:22px 18px 18px;display:flex;flex-direction:column}
+.nmid .cat{margin:0 0 10px;font-size:16px;font-weight:600}
+.nmid h2{margin:0;font-size:clamp(29px,8.2vw,44px);font-weight:850;font-stretch:80%;line-height:1.12;text-wrap:balance}
+.nopt{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px}
+.nopt li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;min-height:54px;padding:8px 16px;border-radius:14px;background:rgba(255,255,255,.15);font-size:18px;font-weight:600}
+.nopt li b{font-weight:850}
+.nopt .ok{background:#fff;color:#0b5f56}.nopt .dim{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.nans{margin-top:22px;border-radius:18px;background:#fff;color:#0b5f56;padding:16px 18px}
+.nans span{display:block;font-size:15px;font-weight:600}.nans b{display:block;font-size:30px;font-weight:850;font-stretch:80%;line-height:1.1;margin-top:2px}
+.nwho{margin-top:22px}.nwho p{margin:0 0 10px;font-weight:700;font-size:17px}
+.nwho div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nwho button{border:0;border-radius:14px;min-height:56px;background:rgba(255,255,255,.15);color:#fff;font-weight:650;font-size:17px;padding:0 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.nwho button span{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.nwho button b{font-variant-numeric:tabular-nums;font-weight:850}
+.nwho .on{background:var(--mus);color:#1b1b1b}
+.ntm{margin-top:18px;align-self:flex-start;border:0;border-radius:14px;min-height:50px;padding:0 18px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.ntm.run{background:var(--mus);color:#1b1b1b}.ntm.end{background:var(--tom);color:#fff}
+.nact{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;background:var(--tea);padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.nact .btn,.nres .btn{box-shadow:none;min-height:56px;font-size:17px;background:rgba(255,255,255,.16);color:#fff}
+.nact .pri,.nres .btn.pri{background:#fff;color:#151515}
+.nact.nb{grid-template-columns:auto minmax(0,1fr);grid-auto-flow:row}
+.nrank{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:8px}
+.nrank li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;border-radius:14px;background:rgba(255,255,255,.15);padding:6px 16px;font-size:19px;font-weight:650}
+.nrank li.w{background:var(--mus);color:#1b1b1b}
+.nrank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrank b{font-weight:850;font-stretch:80%;font-size:24px;font-variant-numeric:tabular-nums}
+.nmid .lead{font-size:18px;margin:10px 0 0}
+.nrev{margin-top:20px}.nrev summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.nrev ol{margin:6px 0 0;padding-left:26px;display:grid;gap:12px;font-size:16px}.nrev li b{display:block;font-weight:800}
 </style>
 <script>
 {
@@ -2437,11 +2507,11 @@ function toast(b){const t=document.createElement('div');t.className='toast';t.in
   $('#toasts').appendChild(t);fx('badge');setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350)},2900)}
 
 /* ---------- views ---------- */
-const VIEWS=['home','library','play','stats','badges','detail','archive','closing'];let view='home',did=null,shownDay='';
+const VIEWS=['home','library','play','stats','badges','detail','archive','closing','night'];let view='home',did=null,shownDay='';
 const tint=c=>document.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=c||(i?'#131312':'#f5f4f0'));
-function show(v){view=v;shownDay=today();$('#cbarT').textContent={home:`Issue ${issueNo(today())}`,library:'Puzzles',archive:'Archive',stats:'You',badges:'Badges'}[v]||'';$('#cbar').classList.remove('on');VIEWS.forEach(x=>$('#'+x).hidden=x!==v);scrollTo(0,0);$('#tabs').hidden=v==='play'||v==='closing';$('#tabs').querySelectorAll('[data-go]').forEach(b=>{if(b.dataset.go===({detail:'library',badges:'stats'}[v]||v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(v==='home')renderHome();if(v==='library')renderLibrary();if(v==='closing'){renderClosing();const c=$('#closing');c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}if(v==='detail')renderDetail();if(v==='archive')renderArchive();if(v==='stats')renderStats();if(v==='badges')renderBadges();
-  setTimeout(nextToast,600);tint(v==='home'?coverOf(today())[0]:v==='closing'?coverOf(closeK||today())[0]:v==='detail'?COL[G(did).col][0]:v==='play'&&cur?COL[cur.col][0]:'')}
+function show(v){view=v;shownDay=today();$('#cbarT').textContent={home:`Issue ${issueNo(today())}`,library:'Puzzles',archive:'Archive',stats:'You',badges:'Badges'}[v]||'';$('#cbar').classList.remove('on');VIEWS.forEach(x=>$('#'+x).hidden=x!==v);scrollTo(0,0);$('#tabs').hidden=v==='play'||v==='closing'||v==='night';$('#tabs').querySelectorAll('[data-go]').forEach(b=>{if(b.dataset.go===({detail:'library',badges:'stats'}[v]||v))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(v==='home')renderHome();if(v==='night')renderNight();if(v==='library')renderLibrary();if(v==='closing'){renderClosing();const c=$('#closing');c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}if(v==='detail')renderDetail();if(v==='archive')renderArchive();if(v==='stats')renderStats();if(v==='badges')renderBadges();
+  setTimeout(nextToast,600);tint(v==='home'?coverOf(today())[0]:v==='closing'?coverOf(closeK||today())[0]:v==='detail'?COL[G(did).col][0]:v==='play'&&cur?COL[cur.col][0]:v==='night'&&nplay?COL.tea[0]:'')}
 function contItems(){const o=[],k=today(),w=wkey();
   GAMES.forEach(g=>{const sv=load(`pt-save-${g.id}-free`);if(sv&&!sv.done)o.push([g.id,'free',sv])});
   dailySet(k).forEach(id=>{const sv=load(`pt-save-${id}-${k}`);if(sv&&!sv.done)o.push([id,'daily',sv])});
@@ -2459,7 +2529,7 @@ function renderDetail(){const g=G(did);if(!g)return;const s=stats[g.id]||{},c=CO
   const tv=g.id==='trivia',times=s.times||[],avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
   const nums=tv?[[s.played||0,'rounds'],[s.top!=null?s.top+'/10':'—','top score'],[(s.scores||[]).length?((s.scores.reduce((a,b)=>a+b,0))/s.scores.length).toFixed(1):'—','average']]:[[s.solved||0,'solved'],[s.best?fmt(s.best):'—','best time'],[avg?fmt(avg):'—','average']];
   $('#dstats').innerHTML=nums.map(([b,x])=>`<div><b>${b}</b><span>${x}</span></div>`).join('')+(g.levels?`<p>${g.levels.map((x,i)=>unlocked(g,i)?`${x}: ${s.bestBy&&s.bestBy[i]?(tv?'played':'best '+fmt(s.bestBy[i])):tv?'not played yet':'not solved yet'}`:`${x}: locked`).join(' · ')}</p>`:'');
-  $('#dmsg').textContent=''}
+  $('#dmsg').textContent='';$('#dNight').hidden=g.id!=='trivia'}
 function showDetail(id){did=id;show('detail')}
 const solid=c=>c.startsWith('var')?'#2c2c29':c;
 const svgImg=(svg,color)=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" style="color:${color}" `))});
@@ -2727,6 +2797,119 @@ addEventListener('pagehide',persist);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else if(view!=='play'&&view!=='closing'&&shownDay!==today())show(view)});
 $('#share').addEventListener('click',openCard);
 
+/* ---------- quiz night: one person reads, everyone else answers ---------- */
+const NT=['Space','Science','Nature','Geography','History','Culture','Sport','Tech','Numbers'],NLV=['Easy','Medium','Hard'],BANK=[TRIVIA,TRIVIA_M,TRIVIA_H];
+const NKEY='quire-night',nesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NBACK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+let nq=null,nplay=false,ntime=null,nfrom='library',nlock=null;
+const ncfg=()=>{const d={who:[],top:NT.slice(),lv:'mix',len:10,at:'each',opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
+const nQ=k=>{const [l,i]=k.split(':').map(Number);return{lv:l,q:BANK[l][i]}};
+const npool=c=>{const L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[];L.forEach(l=>BANK[l].forEach((q,i)=>{if(c.top.includes(q[0])&&(c.opts||!/\bof these\b/i.test(q[1])))o.push(l+':'+i)}));return o};
+const nseen=k=>{const s=stats.seen||(stats.seen={}),[l,i]=k.split(':'),a=s.host||(s.host=[]),b=s['tv'+l]||(s['tv'+l]=[]);if(!a.includes(k))a.push(k);if(!b.includes(+i))b.push(+i);save()};
+/* spread over the topics, fresh questions first, never the same topic twice running if it can be helped */
+function npick(c,n,used,lastT){const pool=npool(c),out=[],cnt={};let last=lastT||'';const taken=new Set(used||[]);
+  let seen=new Set((stats.seen||{}).host||[]);
+  for(let s=0;s<n;s++){
+    const free=pool.filter(k=>!taken.has(k));if(!free.length)break;
+    let from=free.filter(k=>!seen.has(k));
+    if(!from.length){const p=new Set(pool);stats.seen.host=stats.seen.host.filter(k=>!p.has(k)||taken.has(k));save();seen=new Set(stats.seen.host);from=free}
+    const want=c.lv==='up'?Math.min(2,Math.floor(3*s/n)):c.lv==='mix'?Math.random()*3|0:null;
+    if(want!==null){const x=from.filter(k=>+k[0]===want);if(x.length)from=x;else if(c.lv==='up'){const y=free.filter(k=>+k[0]===want);if(y.length)from=y}}
+    const tp=shuf([...new Set(from.map(k=>nQ(k).q[0]))]).sort((a,b)=>(a===last)-(b===last)||(cnt[a]||0)-(cnt[b]||0))[0];
+    const k=shuf(from.filter(x=>nQ(x).q[0]===tp))[0];out.push(k);taken.add(k);cnt[tp]=(cnt[tp]||0)+1;last=tp}
+  return out}
+const nitem=k=>({k,o:shuf(nQ(k).q.slice(2)),m:[]});
+const nsave=()=>store(NKEY,nq);
+const npts=n=>(nq.carry[n]||0)+nq.qs.filter(x=>!x.tb&&x.m.includes(n)).length,ntb=n=>nq.qs.filter(x=>x.tb&&x.m.includes(n)).length;
+const nrank=()=>nq.who.map(n=>({n,p:npts(n),t:ntb(n)})).sort((a,b)=>b.p-a.p||b.t-a.t);
+const ntop=()=>{const r=nrank();return r.filter(x=>x.p===r[0].p&&x.t===r[0].t).map(x=>x.n)};
+const awake=async on=>{try{if(on&&navigator.wakeLock&&!nlock){nlock=await navigator.wakeLock.request('screen');nlock.addEventListener('release',()=>{nlock=null});if(!nplay||view!=='night'){const l=nlock;nlock=null;l.release()}}else if(!on&&nlock){const l=nlock;nlock=null;l.release()}}catch(e){}};
+const nstop=()=>{clearInterval(ntime);ntime=null};
+const PREVN=`<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="1" y="3" width="40" height="28" rx="7" fill="#fff"/><path d="M10 30v10l11-10z" fill="#fff"/>${`<text x="21" y="24.500" font-size="20" font-weight="850" text-anchor="middle" fill="#0f7d70" font-family="Archivo,sans-serif">?</text>`}<rect x="33" y="19" width="30" height="21" rx="6" fill="#f0b429"/><path d="M56 39v8l-9-8z" fill="#f0b429"/><path d="M42 29.500l4.500 4.500 8-8.500" fill="none" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function openNight(from){nfrom=from;nplay=false;nq=load(NKEY);show('night')}
+function renderNight(){if(nplay&&nq)nstage();else nsetup()}
+const nseg=(key,arr,v,cls)=>`<div class="seg ${cls||''}" role="group">${arr.map(([x,t])=>`<button data-nk="${key}" data-nv="${x}" class="${String(x)===String(v)?'on':''}" aria-pressed="${String(x)===String(v)}">${t}</button>`).join('')}</div>`;
+function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'',live=nq&&!nq.over,n=npool(c).length,len=Math.min(c.len,n),carry=c.carry&&c.who.some(x=>c.carry[x]);
+  const mins=Math.max(1,Math.round(len*(c.at==='end'?1.25:1)*(c.sec===60?1.4:.85)));
+  el.innerHTML=`<div class="nset"><header class="vbar"><div class="wrap"><button class="ib nbk" data-na="leave" aria-label="Back">${NBACK}</button><h2>Quiz night</h2></div></header><div class="wrap">
+   ${live?`<div class="card"><div class="sh2"><b>Quiz in progress</b><span>Question ${Math.min(nq.i+1,nq.qs.length)} of ${nq.qs.length}</span></div><button class="btn pri" data-na="resume">Continue</button></div>`:`<p class="meta">You read the questions out loud, your friends answer, and Quire keeps score.</p>`}
+   <div class="card"><div class="sh2"><b>Who’s playing?</b><span>${c.who.length?c.who.length+(c.who.length===1?' name':' names'):'Optional'}</span></div>
+    <div class="nppl">${c.who.map((x,i)=>`<button data-nx="${i}" aria-label="Remove ${nesc(x)}"><span>${nesc(x)}</span><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`).join('')}</div>
+    ${c.who.length<8?`<form class="nadd" id="nform"><input id="nname" maxlength="16" placeholder="Player or team name" aria-label="Player or team name" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${nesc(draft)}"><button class="btn">Add</button></form>`:'<p class="meta">Eight is the most. Try playing in teams.</p>'}
+    ${carry?`<div class="sh2"><p class="meta">Scores carry on from the last round.</p><button class="nall" data-na="zero">Start from zero</button></div>`:!c.who.length?'<p class="meta">Leave this empty to just ask questions without scores.</p>':''}</div>
+   <div class="card"><div class="sh2"><b>Topics</b><button class="nall" data-na="all">${c.top.length===NT.length?'Clear all':'Select all'}</button></div><div class="ntop">${NT.map(t=>`<button data-nt="${t}" class="${c.top.includes(t)?'on':''}" aria-pressed="${c.top.includes(t)}">${t}</button>`).join('')}</div></div>
+   <div class="card"><div class="sh2"><b>Difficulty</b></div>${nseg('lv',[[0,'Easy'],[1,'Medium'],[2,'Hard']],c.lv)}${nseg('lv',[['mix','Mixed'],['up','Gets harder']],c.lv)}</div>
+   <div class="card"><div class="sh2"><b>Questions</b></div>${nseg('len',[[5,5],[10,10],[15,15],[20,20],[30,30]],c.len)}</div>
+   <div class="card"><div class="sh2"><b>How you play</b></div>
+    <label class="tg"><span>Read out four choices</span><input type="checkbox" id="nopts" ${c.opts?'checked':''}></label>
+    <p class="nlab">Give the answers</p>${nseg('at',[['each','After each one'],['end','All at the end']],c.at)}
+    <p class="nlab">Timer</p>${nseg('sec',[[0,'Off'],[15,'15 s'],[30,'30 s'],[60,'60 s']],c.sec)}</div>
+  </div></div><div class="nfoot"><div><p id="nsum">${!c.top.length?'Pick at least one topic':len<c.len?`Only ${len} question${len===1?'':'s'} match, so that’s the length`:`${len} questions, about ${mins} minutes`}</p><button class="btn pri" data-na="start" ${n?'':'disabled style="opacity:.4"'}>${carry?'Start next round':live?'Start a new quiz':'Start'}</button></div></div>`}
+function nstart(){const c=ncfg();const f=$('#nname');if(f&&f.value.trim())nadd(f.value);
+  const ks=npick(c,c.len);if(!ks.length)return;
+  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{top:c.top.slice(),lv:c.lv,opts:c.opts,at:c.at,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
+function nadd(v){const c=ncfg();v=v.trim().replace(/\s+/g,' ').slice(0,16);if(!v||c.who.length>=8)return;if(!c.who.some(x=>x.toLowerCase()===v.toLowerCase())){c.who.push(v);save()}}
+function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
+  if(q.over)return nresult();
+  const x=q.qs[q.i],{lv,q:Q}=nQ(x.k),n=q.qs.filter(y=>!y.tb).length,ans=q.ph==='a',end=q.cfg.at==='end';
+  const bar=(t,p)=>`<div class="nbar"><button data-na="pause" aria-label="Back to setup">${NBACK}</button><b>${t}</b>${q.ph==='q'&&!x.tb?'<button data-na="swap">Swap question</button>':'<i></i>'}</div><div class="nprog"><i style="width:${p}%"></i></div>`;
+  if(q.ph==='b'){el.innerHTML=`<div class="nplay">${bar('Answers',100)}<div class="nmid" style="justify-content:center"><h2>That was the last question</h2><p class="lead">${q.who.length?'Swap answer sheets if you’re playing on paper, then go through them together.':'Now go through the answers together.'}</p></div><div class="nact nb"><button class="btn" data-na="prev">Back</button><button class="btn pri" data-na="next">Start the answers</button></div></div>`;return}
+  if(!ans)nseen(x.k);
+  const can=x.tb?x.tb:q.who,lastA=ans&&q.i===q.qs.length-1;
+  el.innerHTML=`<div class="nplay">${bar(x.tb?'Tie-break':ans&&end?`Answer ${q.i+1} of ${n}`:`Question ${q.i+1} of ${n}`,x.tb?100:100*(q.i+(ans?1:0))/n)}<div class="nmid"><p class="cat">${Q[0]} · ${NLV[lv]}</p><h2>${Q[1]}</h2>
+   ${q.cfg.opts&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>Answer</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">First to call out the right answer wins: ${can.map(nesc).join(' or ')}.</p>`:''}
+   ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">Start ${q.cfg.sec} seconds</button>`:''}
+   ${ans&&can.length?`<div class="nwho"><p>${x.tb?'Who got it first?':'Who got it right?'}</p><div>${can.map(p=>`<button data-nm="${q.who.indexOf(p)}" class="${x.m.includes(p)?'on':''}" aria-pressed="${x.m.includes(p)}"><span>${nesc(p)}</span><b>${x.tb?'':npts(p)}</b></button>`).join('')}</div></div>`:''}</div>
+   <div class="nact ${ans||(q.i&&!x.tb)?'nb':''}">${(q.i||ans)&&!x.tb?`<button class="btn" data-na="prev">Back</button>`:x.tb&&ans?`<button class="btn" data-na="prev">Back</button>`:''}<button class="btn pri" data-na="next">${ans?(lastA?'See the result':end?'Next answer':'Next question'):end&&!x.tb?(q.i===q.qs.length-1?'Finish questions':'Next question'):'Show answer'}</button></div></div>`}
+function nresult(){const q=nq,r=nrank(),n=q.qs.filter(x=>!x.tb).length,t=r.length?ntop():[],zero=r.length&&!r[0].p,carried=Object.keys(q.carry).some(k=>q.carry[k]);
+  const list=a=>a.length<3?a.map(nesc).join(' and '):`${a.slice(0,-1).map(nesc).join(', ')} and ${nesc(a[a.length-1])}`;
+  const tie=r.length>1&&t.length>1&&!zero;
+  const h=!r.length?'That’s the quiz':zero?'Nobody scored':tie?`${list(t)} tie`:r.length===1?`${nesc(r[0].n)} got ${r[0].p}`:`${nesc(t[0])} wins`;
+  let pos=0;
+  $('#night').innerHTML=`<div class="nplay nres"><div class="nbar"><button data-na="done" aria-label="Close">${NBACK}</button><b>Result</b><i></i></div><div class="nmid"><h2 style="font-size:clamp(40px,12vw,60px);line-height:1">${h}</h2><p class="lead">${!r.length?`All ${n} questions asked.`:carried?`${n} questions this round. Points from earlier rounds are included.`:`After ${n} questions.`}</p>
+   ${r.length?`<ol class="nrank">${r.map((x,i)=>{if(!i||x.p!==r[i-1].p||x.t!==r[i-1].t)pos=i+1;return `<li class="${!zero&&pos===1?'w':''}"><b>${pos}</b><span>${nesc(x.n)}</span><b>${x.p}</b></li>`}).join('')}</ol>`:''}
+   <details class="nrev"><summary>All questions and answers</summary><ol>${q.qs.map(x=>{const Q=nQ(x.k).q;return `<li>${Q[1]}<b>${Q[2]}</b></li>`}).join('')}</ol></details></div>
+   <div class="nact" style="grid-auto-flow:row;position:static">${tie?'<button class="btn pri" data-na="tie">Ask a tie-break question</button>':''}<button class="btn ${tie?'':'pri'}" data-na="again">Another round</button><button class="btn" data-na="fixlast">Change the last answer</button></div></div>`}
+function nnext(){const q=nq,x=q.qs[q.i],last=q.i===q.qs.length-1,end=q.cfg.at==='end'&&!x.tb;
+  if(q.ph==='b'){q.ph='a';q.i=0}
+  else if(q.ph==='q'){if(end){if(last)q.ph='b';else q.i++}else{q.ph='a';fx('good')}}
+  else if(last){q.over=true;fx('win');if(q.who.length&&npts(ntop()[0])&&(ntop().length===1))setTimeout(confetti,150)}
+  else{q.i++;q.ph=end?'a':'q'}
+  nsave();nstage();scrollTo(0,0)}
+function nprev(){const q=nq,end=q.cfg.at==='end'&&!q.qs[q.i].tb;
+  if(q.ph==='b'){q.ph='q'}
+  else if(q.ph==='a'){if(!end)q.ph='q';else if(q.i)q.i--;else{q.ph='b';q.i=q.qs.length-1}}
+  else if(q.i){q.i--;if(!end)q.ph='a'}
+  nsave();nstage();scrollTo(0,0)}
+function ntimer(b){if(ntime){nstop();b.className='ntm';b.textContent=`Start ${nq.cfg.sec} seconds`;return}
+  const e=Date.now()+nq.cfg.sec*1000;let shown=-1;b.className='ntm run';
+  const go=()=>{const s=Math.max(0,Math.ceil((e-Date.now())/1000));if(s===shown)return;shown=s;b.textContent=s?`${s} seconds left`:'Time’s up';if(s&&s<=5)fx('tap');if(!s){nstop();b.className='ntm end';b.disabled=true;fx('lose')}};
+  ntime=setInterval(go,200);go()}
+$('#night').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=ncfg(),d=b.dataset;
+  if(d.nx!=null){c.who.splice(+d.nx,1);save();nsetup();return}
+  if(d.nt){c.top=c.top.includes(d.nt)?c.top.filter(x=>x!==d.nt):[...c.top,d.nt];save();nsetup();return}
+  if(d.nk){c[d.nk]=/^\d+$/.test(d.nv)?+d.nv:d.nv;save();nsetup();return}
+  if(d.nm!=null){const x=nq.qs[nq.i],p=nq.who[+d.nm];const had=x.m.includes(p);if(x.tb)x.m=had?[]:[p];else x.m=had?x.m.filter(y=>y!==p):[...x.m,p];fx(had?'tap':'good');nsave();const y=scrollY;nstage();scrollTo(0,y);return}
+  switch(d.na){
+    case 'leave':nstop();if(nfrom==='detail')showDetail('trivia');else show('library');break;
+    case 'all':c.top=c.top.length===NT.length?[]:NT.slice();save();nsetup();break;
+    case 'zero':c.carry=null;save();nsetup();break;
+    case 'start':nstart();break;
+    case 'resume':nplay=true;show('night');break;
+    case 'pause':nplay=false;nstop();awake(false);show('night');break;
+    case 'next':nnext();break;case 'prev':nprev();break;
+    case 'timer':ntimer(b);break;
+    case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k);nsave();nstage()}else{b.textContent='No more left'}break}
+    case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({top:NT,lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
+    case 'fixlast':nq.over=false;nq.i=nq.qs.length-1;nq.ph='a';nsave();nstage();scrollTo(0,0);break;
+    case 'again':{const o={};nq.who.forEach(n=>{o[n]=npts(n)});c.carry=nq.who.length?o:null;save();nq=null;nsave();nplay=false;awake(false);show('night');break}
+    case 'done':nq=null;nsave();nplay=false;awake(false);if(nfrom==='detail')showDetail('trivia');else show('library')}});
+$('#night').addEventListener('submit',e=>{e.preventDefault();const f=$('#nname'),v=f.value;f.value='';nadd(v);nsetup();$('#nname')&&$('#nname').focus()});
+$('#night').addEventListener('change',e=>{if(e.target.id==='nopts'){ncfg().opts=e.target.checked;save();nsetup()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='night'&&nplay&&nq&&!nq.over)awake(true)});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-night]');if(n)openNight(n.dataset.night)});
+
+$('#qnc i').outerHTML=PREVN;
 /* ---------- welcome ---------- */
 const FIRST={n:5,sol:[0,1,0,1,0, 1,1,1,1,1, 1,1,1,1,1, 0,1,1,1,0, 0,0,1,0,0],u:Array(25).fill(0)};
 let first=false,hi=0;
@@ -2753,7 +2936,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='6';$('#ver').textContent=`Version ${VER}`;
+const VER='7';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
