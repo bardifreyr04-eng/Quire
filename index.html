@@ -2799,13 +2799,297 @@ $('#share').addEventListener('click',openCard);
 
 /* ---------- quiz night: one person reads, everyone else answers ---------- */
 const NT=['Space','Science','Nature','Geography','History','Culture','Sport','Tech','Numbers'],NLV=['Easy','Medium','Hard'],BANK=[TRIVIA,TRIVIA_M,TRIVIA_H];
+const NTI=['Ísland','Landafræði','Saga','Vísindi','Náttúra','Menning','Íþróttir','Viðskipti','Matur'];
+/* its own Icelandic set, not a translation; keys start with i */
+const isl=()=>(nplay&&nq?nq.cfg.lang:ncfg().lang)==='is',L=(en,is)=>isl()?is:en,ntops=l=>l==='is'?NTI:NT;
+const plu=(n,a,b)=>n%10===1&&n%100!==11?a:b;
+const BANKI=[
+[["Ísland","Hver er stærsti jökull Íslands?","Vatnajökull","Langjökull","Hofsjökull","Mýrdalsjökull"],
+ ["Ísland","Hver er hæsti tindur Íslands?","Hvannadalshnjúkur","Hekla","Snæfell","Herðubreið"],
+ ["Ísland","Hver er lengsta á Íslands?","Þjórsá","Jökulsá á Fjöllum","Ölfusá","Skjálfandafljót"],
+ ["Ísland","Hver var fyrsti forseti Íslands?","Sveinn Björnsson","Ásgeir Ásgeirsson","Jón Sigurðsson","Kristján Eldjárn"],
+ ["Ísland","Hvaða ár varð Ísland lýðveldi?","1944","1918","1940","1951"],
+ ["Ísland","Hvað eru íslensku jólasveinarnir margir?","13","9","12","24"],
+ ["Ísland","Hvað heitir móðir jólasveinanna?","Grýla","Gilitrutt","Hallgerður","Búkolla"],
+ ["Ísland","Hver er talinn fyrsti landnámsmaðurinn?","Ingólfur Arnarson","Leifur Eiríksson","Egill Skallagrímsson","Eiríkur rauði"],
+ ["Ísland","Í hvaða jökli hófst gosið sem stöðvaði flugumferð í Evrópu árið 2010?","Eyjafjallajökli","Mýrdalsjökli","Snæfellsjökli","Vatnajökli"],
+ ["Ísland","Hvar er Þjóðhátíð haldin um verslunarmannahelgina?","Í Vestmannaeyjum","Á Akureyri","Á Ísafirði","Á Þingvöllum"],
+ ["Ísland","Hvað eru margir tölustafir í íslenskri kennitölu?","10","8","9","12"],
+ ["Ísland","Hver hlaut Nóbelsverðlaunin í bókmenntum árið 1955?","Halldór Laxness","Gunnar Gunnarsson","Þórbergur Þórðarson","Tómas Guðmundsson"],
+ ["Landafræði","Hver er höfuðborg Ástralíu?","Canberra","Sydney","Melbourne","Perth"],
+ ["Landafræði","Hver er höfuðborg Kanada?","Ottawa","Toronto","Montréal","Vancouver"],
+ ["Landafræði","Hver er höfuðborg Portúgals?","Lissabon","Porto","Madríd","Faro"],
+ ["Landafræði","Hvert er stærsta úthaf jarðar?","Kyrrahaf","Atlantshaf","Indlandshaf","Norður-Íshaf"],
+ ["Landafræði","Í hvaða landi eru pýramídarnir í Gísa?","Egyptalandi","Mexíkó","Súdan","Marokkó"],
+ ["Landafræði","Hvert er minnsta sjálfstæða ríki heims?","Vatíkanið","Mónakó","San Marínó","Liechtenstein"],
+ ["Landafræði","Hvaða land er í laginu eins og stígvél?","Ítalía","Grikkland","Króatía","Noregur"],
+ ["Landafræði","Hvert er stærsta land heims að flatarmáli?","Rússland","Kanada","Kína","Bandaríkin"],
+ ["Landafræði","Í hvaða borg er Brandenborgarhliðið?","Berlín","Vín","München","Prag"],
+ ["Landafræði","Hver er höfuðborg Finnlands?","Helsinki","Turku","Tampere","Ósló"],
+ ["Saga","Hvaða ár lauk síðari heimsstyrjöldinni?","1945","1939","1943","1950"],
+ ["Saga","Hver var fyrsti maðurinn til að stíga fæti á tunglið?","Neil Armstrong","Buzz Aldrin","Júrí Gagarín","John Glenn"],
+ ["Saga","Hvaða skip sökk í jómfrúarferð sinni árið 1912?","Titanic","Lusitania","Bismarck","Olympic"],
+ ["Saga","Hver var fyrsti forseti Bandaríkjanna?","George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],
+ ["Saga","Hvaða ár féll Berlínarmúrinn?","1989","1961","1979","1991"],
+ ["Saga","Hvaða þjóð reisti Colosseum?","Rómverjar","Grikkir","Egyptar","Persar"],
+ ["Saga","Hver sigldi til Ameríku fyrir Spánarkrúnu árið 1492?","Kristófer Kólumbus","Vasco da Gama","Ferdinand Magellan","James Cook"],
+ ["Vísindi","Hver er stærsta reikistjarna sólkerfisins?","Júpíter","Satúrnus","Jörðin","Neptúnus"],
+ ["Vísindi","Hvaða reikistjarna er kölluð rauða plánetan?","Mars","Venus","Júpíter","Merkúr"],
+ ["Vísindi","Hvert er efnatákn gulls?","Au","Ag","Gu","Go"],
+ ["Vísindi","Við hvaða hitastig sýður vatn við sjávarmál?","100°C","90°C","120°C","80°C"],
+ ["Vísindi","Hvert er stærsta líffæri mannsins?","Húðin","Lifrin","Heilinn","Lungun"],
+ ["Vísindi","Hvaða lofttegund er mest af í andrúmslofti jarðar?","Nitur","Súrefni","Koltvísýringur","Argon"],
+ ["Vísindi","Hvað eru margar gráður í hring?","360","180","100","400"],
+ ["Vísindi","Hvaða líffæri dælir blóði um líkamann?","Hjartað","Lifrin","Nýrun","Miltað"],
+ ["Náttúra","Hvert er hraðskreiðasta landdýr heims?","Blettatígur","Ljón","Antilópa","Hestur"],
+ ["Náttúra","Hvert er stærsta dýr jarðar?","Steypireyður","Búrhvalur","Afríkufíll","Hvalháfur"],
+ ["Náttúra","Hvað heitir afkvæmi sels?","Kópur","Hvolpur","Yrðlingur","Kiðlingur"],
+ ["Náttúra","Hvað heitir afkvæmi refs?","Yrðlingur","Kópur","Húnn","Hvolpur"],
+ ["Náttúra","Hvað hefur kónguló marga fætur?","Átta","Sex","Tíu","Tólf"],
+ ["Náttúra","Hvaða fugl er sagður koma með vorið til Íslands?","Lóan","Hrafninn","Rjúpan","Krían"],
+ ["Náttúra","Hvað er karlkyns kind kölluð?","Hrútur","Göltur","Hafur","Tarfur"],
+ ["Náttúra","Hvaða fugl gefur af sér dún sem notaður er í sængur?","Æðarfugl","Lundi","Fýll","Svanur"],
+ ["Menning","Hver málaði Mónu Lísu?","Leonardo da Vinci","Michelangelo","Rafael","Vincent van Gogh"],
+ ["Menning","Hver skrifaði Rómeó og Júlíu?","William Shakespeare","Charles Dickens","Henrik Ibsen","Oscar Wilde"],
+ ["Menning","Hver skrifaði bækurnar um Línu Langsokk?","Astrid Lindgren","Tove Jansson","Selma Lagerlöf","Thorbjørn Egner"],
+ ["Menning","Hver skrifaði Kardemommubæinn?","Thorbjørn Egner","Astrid Lindgren","H.C. Andersen","Tove Jansson"],
+ ["Menning","Hvaða söngkona var í Sykurmolunum?","Björk","Emilíana Torrini","Ragnhildur Gísladóttir","Hafdís Huld"],
+ ["Menning","Hvað eru margir strengir á venjulegum gítar?","Sex","Fjórir","Fimm","Átta"],
+ ["Menning","Frá hvaða borg komu Bítlarnir?","Liverpool","London","Manchester","Birmingham"],
+ ["Menning","Hver skrifaði ævintýrið um litlu hafmeyjuna?","H.C. Andersen","Grimmsbræður","Astrid Lindgren","Lewis Carroll"],
+ ["Íþróttir","Hvað eru margir leikmenn frá hvoru liði inni á vellinum í fótbolta?","11","10","9","12"],
+ ["Íþróttir","Hvað eru margir leikmenn í handboltaliði inni á vellinum, með markverði?","7","6","5","8"],
+ ["Íþróttir","Hvað er maraþonhlaup langt?","42,195 km","40 km","45 km","38,5 km"],
+ ["Íþróttir","Í hvaða íþrótt er keppt á Wimbledon?","Tennis","Golfi","Krikket","Badminton"],
+ ["Íþróttir","Hvað eru hringirnir í merki Ólympíuleikanna margir?","Fimm","Fjórir","Sex","Sjö"],
+ ["Íþróttir","Hvaða lið sló Ísland út í 16 liða úrslitum á EM karla í fótbolta 2016?","England","Holland","Ungverjaland","Austurríki"],
+ ["Íþróttir","Hver er hefðbundin glímuíþrótt Japana?","Súmó","Taekwondo","Karate","Muay Thai"],
+ ["Viðskipti","Hver er gjaldmiðill Japans?","Jen","Júan","Won","Rúpía"],
+ ["Viðskipti","Hvað er það kallað þegar almennt verðlag hækkar?","Verðbólga","Verðhjöðnun","Samdráttur","Gengisfall"],
+ ["Viðskipti","Hver stofnaði Amazon?","Jeff Bezos","Elon Musk","Bill Gates","Steve Jobs"],
+ ["Viðskipti","Frá hvaða landi er IKEA?","Svíþjóð","Danmörku","Noregi","Finnlandi"],
+ ["Viðskipti","Hvert er lén Íslands á netinu?",".is",".ic",".isl",".il"],
+ ["Viðskipti","Hvaða fyrirtæki framleiðir iPhone?","Apple","Samsung","Google","Nokia"],
+ ["Viðskipti","Hvað er það kallað þegar fyrirtæki greiðir hluthöfum hluta af hagnaðinum?","Arður","Afsláttur","Afskrift","Álagning"],
+ ["Matur","Hvaða land er upprunaland sushi eins og við þekkjum það?","Japan","Kína","Taíland","Víetnam"],
+ ["Matur","Hvert er aðalhráefnið í guacamole?","Avókadó","Agúrka","Ertur","Spínat"],
+ ["Matur","Hvaða íslenska mjólkurvara telst í raun til ferskosta en er borðuð eins og jógúrt?","Skyr","Súrmjólk","AB-mjólk","Rjómi"],
+ ["Matur","Hvaða gosdrykk er hefð að blanda við malt um jólin?","Appelsín","Kók","Sprite","Pepsi"],
+ ["Matur","Hvað er bjúgaldin?","Banani","Appelsína","Ananas","Avókadó"],
+ ["Matur","Hvaða fiskur er jafnan borðaður kæstur á Þorláksmessu?","Skata","Ýsa","Lúða","Lax"],
+ ["Matur","Úr hverju er hummus aðallega gerður?","Kjúklingabaunum","Linsubaunum","Eggaldini","Hnetum"]],
+[["Ísland","Hvaða jólasveinn kemur fyrstur til byggða?","Stekkjastaur","Giljagaur","Stúfur","Kertasníkir"],
+ ["Ísland","Hvaða jólasveinn kemur síðastur, á aðfangadag?","Kertasníkir","Ketkrókur","Gáttaþefur","Stekkjastaur"],
+ ["Ísland","Hvaða jólasveinn kemur þriðji í röðinni?","Stúfur","Giljagaur","Þvörusleikir","Askasleikir"],
+ ["Ísland","Hvaða ár hófst eldgosið í Heimaey?","1973","1963","1980","1968"],
+ ["Ísland","Hvaða eyja myndaðist í eldgosi sem hófst árið 1963?","Surtsey","Kolbeinsey","Elliðaey","Grímsey"],
+ ["Ísland","Hvaða ár var bjór leyfður á ný á Íslandi?","1989","1979","1985","1994"],
+ ["Ísland","Hvaða ár var Vigdís Finnbogadóttir fyrst kjörin forseti?","1980","1976","1984","1988"],
+ ["Ísland","Hvaða ár fór kvennafrídagurinn fyrst fram á Íslandi?","1975","1968","1980","1985"],
+ ["Ísland","Við hvaða þjóð háðu Íslendingar þorskastríðin?","Breta","Norðmenn","Dani","Rússa"],
+ ["Ísland","Í hvaða á er Dettifoss?","Jökulsá á Fjöllum","Skjálfandafljóti","Þjórsá","Jökulsá á Dal"],
+ ["Ísland","Í hvaða á er Gullfoss?","Hvítá","Tungufljóti","Þjórsá","Brúará"],
+ ["Ísland","Í hvaða á er Goðafoss?","Skjálfandafljóti","Laxá","Jökulsá á Fjöllum","Fnjóská"],
+ ["Ísland","Um hvaða íslensku eyju liggur heimskautsbaugurinn?","Grímsey","Hrísey","Flatey","Papey"],
+ ["Ísland","Hver teiknaði Hallgrímskirkju?","Guðjón Samúelsson","Sigvaldi Thordarson","Högna Sigurðardóttir","Rögnvaldur Ólafsson"],
+ ["Ísland","Í hvaða húsi funduðu Reagan og Gorbatsjov í Reykjavík árið 1986?","Höfða","Hörpu","Hótel Sögu","Iðnó"],
+ ["Ísland","Hvert er þjóðarblóm Íslands?","Holtasóley","Lúpína","Blóðberg","Gleym-mér-ei"],
+ ["Ísland","Hver orti ljóðið sem varð að þjóðsöng Íslendinga?","Matthías Jochumsson","Jónas Hallgrímsson","Hannes Hafstein","Einar Benediktsson"],
+ ["Ísland","Hvaða skáld á afmæli á degi íslenskrar tungu, 16. nóvember?","Jónas Hallgrímsson","Halldór Laxness","Bjarni Thorarensen","Steinn Steinarr"],
+ ["Ísland","Hver er á tíu þúsund króna seðlinum?","Jónas Hallgrímsson","Jóhannes Kjarval","Jón Sigurðsson","Ragnheiður Jónsdóttir"],
+ ["Ísland","Hvaða fiskur er á krónupeningnum?","Þorskur","Loðna","Hrognkelsi","Síld"],
+ ["Landafræði","Hver er höfuðborg Slóveníu?","Ljubljana","Bratislava","Zagreb","Sarajevó"],
+ ["Landafræði","Hver er höfuðborg Tyrklands?","Ankara","Istanbúl","Izmir","Antalya"],
+ ["Landafræði","Hver er höfuðborg Nýja-Sjálands?","Wellington","Auckland","Christchurch","Hamilton"],
+ ["Landafræði","Hver er höfuðborg Færeyja?","Þórshöfn","Klakksvík","Rúnavík","Nuuk"],
+ ["Landafræði","Hver er stærsta eyja heims?","Grænland","Nýja-Gínea","Borneó","Madagaskar"],
+ ["Landafræði","Hvaða fjallgarður skilur að Frakkland og Spán?","Pýreneafjöll","Alpafjöll","Appennínafjöll","Karpatafjöll"],
+ ["Landafræði","Hvaða á rennur um Vín, Búdapest og Belgrad?","Dóná","Rín","Saxelfur","Volga"],
+ ["Landafræði","Hvert er hæsta fjall Afríku?","Kilimanjaro","Kenýafjall","Borðfjall","Toubkal"],
+ ["Landafræði","Í hvaða landi er borgin Marrakesh?","Marokkó","Túnis","Alsír","Egyptalandi"],
+ ["Landafræði","Hvaða land hét áður Persía?","Íran","Írak","Sýrland","Tyrkland"],
+ ["Landafræði","Hvaða skurður tengir Miðjarðarhaf og Rauðahaf?","Súesskurðurinn","Panamaskurðurinn","Kílarskurðurinn","Kórintuskurðurinn"],
+ ["Landafræði","Í hvaða landi eru rústirnar Machu Picchu?","Perú","Bólivíu","Mexíkó","Síle"],
+ ["Landafræði","Hvert er fjölmennasta land Afríku?","Nígería","Egyptaland","Eþíópía","Suður-Afríka"],
+ ["Landafræði","Hvaða tvö lönd eiga landamæri að Liechtenstein?","Sviss og Austurríki","Þýskaland og Sviss","Austurríki og Ítalía","Frakkland og Sviss"],
+ ["Saga","Hvaða ár var kristni lögtekin á Alþingi samkvæmt hefðbundnu tímatali?","1000","930","1056","1262"],
+ ["Saga","Hvaða ár var Alþingi stofnað samkvæmt hefðbundnu tímatali?","930","874","1000","1106"],
+ ["Saga","Hver var fyrsti íslenski ráðherrann, árið 1904?","Hannes Hafstein","Jón Magnússon","Björn Jónsson","Skúli Thoroddsen"],
+ ["Saga","Hvaða ár hernámu Bretar Ísland?","1940","1939","1941","1944"],
+ ["Saga","Hvaða ár varð Ísland fullvalda ríki í konungssambandi við Danmörku?","1918","1904","1944","1930"],
+ ["Saga","Hvaða ár hófst fyrri heimsstyrjöldin?","1914","1912","1916","1918"],
+ ["Saga","Hvaða borg hét áður Konstantínópel?","Istanbúl","Aþena","Alexandría","Sofía"],
+ ["Saga","Hver var síðasti keisari Rússlands?","Nikulás II","Alexander III","Pétur mikli","Ívan grimmi"],
+ ["Saga","Hvar beið Napóleon endanlegan ósigur árið 1815?","Við Waterloo","Við Austerlitz","Við Trafalgar","Við Borodino"],
+ ["Saga","Hvaða Norðmaður komst fyrstur á suðurpólinn?","Roald Amundsen","Fridtjof Nansen","Thor Heyerdahl","Otto Sverdrup"],
+ ["Saga","Hver varð fyrsti svarti forseti Suður-Afríku?","Nelson Mandela","Desmond Tutu","Thabo Mbeki","Steve Biko"],
+ ["Saga","Hvaða ár hófst franska byltingin?","1789","1776","1815","1848"],
+ ["Saga","Í hvaða borg var John F. Kennedy myrtur?","Dallas","Washington","Chicago","Memphis"],
+ ["Vísindi","Hvert er efnatákn járns?","Fe","Ir","Jr","In"],
+ ["Vísindi","Hvað heitir stærsta tungl Satúrnusar?","Títan","Evrópa","Ganýmedes","Tríton"],
+ ["Vísindi","Hvaða vítamín myndast í húðinni í sólarljósi?","D-vítamín","C-vítamín","A-vítamín","K-vítamín"],
+ ["Vísindi","Hvaða frumur í blóðinu verjast sýkingum?","Hvít blóðkorn","Rauð blóðkorn","Blóðflögur","Taugafrumur"],
+ ["Vísindi","Hvað eru mörg bein í líkama fullorðins manns?","206","186","226","306"],
+ ["Vísindi","Hvaða eind í atómi er neikvætt hlaðin?","Rafeind","Róteind","Nifteind","Ljóseind"],
+ ["Vísindi","Hver setti fram afstæðiskenninguna?","Albert Einstein","Isaac Newton","Niels Bohr","Stephen Hawking"],
+ ["Vísindi","Hver uppgötvaði penisilín árið 1928?","Alexander Fleming","Louis Pasteur","Edward Jenner","Robert Koch"],
+ ["Vísindi","Hvaða kvarði er notaður til að mæla sýrustig?","pH-kvarði","Richterkvarði","Beaufortkvarði","Mohs-kvarði"],
+ ["Vísindi","Hvað er alkul í gráðum á Celsius?","−273,15°C","−100°C","−459,67°C","−196°C"],
+ ["Vísindi","Hvaða málmur er fljótandi við stofuhita?","Kvikasilfur","Blý","Tin","Sink"],
+ ["Vísindi","Hver er eina slétta frumtalan?","2","4","6","0"],
+ ["Vísindi","Hvaða kona hlaut Nóbelsverðlaun bæði í eðlisfræði og efnafræði?","Marie Curie","Rosalind Franklin","Lise Meitner","Ada Lovelace"],
+ ["Náttúra","Hvert var eina landspendýrið á Íslandi við landnám?","Refur","Hreindýr","Minkur","Hagamús"],
+ ["Náttúra","Hvaða fugl flýgur árlega milli norður- og suðurskautssvæða?","Kría","Lóa","Spói","Lundi"],
+ ["Náttúra","Í hvaða landshluta lifa villt hreindýr á Íslandi?","Á Austurlandi","Á Vestfjörðum","Á Snæfellsnesi","Á Reykjanesi"],
+ ["Náttúra","Hver er stærsti ránfugl Íslands?","Haförn","Fálki","Smyrill","Brandugla"],
+ ["Náttúra","Frá hvaða landsvæði kom lúpínan sem breiðst hefur út um Ísland?","Alaska","Síberíu","Skotlandi","Patagóníu"],
+ ["Náttúra","Hvaða spendýr verpir eggjum?","Breiðnefur","Letidýr","Beltisdýr","Otur"],
+ ["Náttúra","Hvað hefur kolkrabbi mörg hjörtu?","Þrjú","Eitt","Tvö","Átta"],
+ ["Náttúra","Hvert er stærsta kattardýr heims?","Tígrisdýr","Ljón","Jagúar","Hlébarði"],
+ ["Náttúra","Hver er stærsta mörgæsategundin?","Keisaramörgæs","Konungsmörgæs","Asnamörgæs","Adelíumörgæs"],
+ ["Náttúra","Hvaða skordýr ber malaríu á milli manna?","Moskítófluga","Tsetsefluga","Fló","Maur"],
+ ["Náttúra","Hvert er hæsta dýr heims?","Gíraffi","Afríkufíll","Úlfaldi","Strútur"],
+ ["Náttúra","Af hvaða tré koma akörn?","Eik","Beyki","Birki","Hlyn"],
+ ["Menning","Hvaða ár tók Ísland fyrst þátt í Eurovision?","1986","1982","1990","1999"],
+ ["Menning","Með hvaða lagi varð Selma í öðru sæti í Eurovision 1999?","All Out of Luck","Is It True?","If I Had Your Love","Open Your Heart"],
+ ["Menning","Hvaða ár varð Jóhanna Guðrún í öðru sæti í Eurovision?","2009","2005","2007","2012"],
+ ["Menning","Fyrir tónlistina í hvaða mynd fékk Hildur Guðnadóttir Óskarsverðlaun?","Joker","Tár","Sicario","Women Talking"],
+ ["Menning","Hvaða íslenska hljómsveit sló í gegn með laginu Little Talks?","Of Monsters and Men","Kaleo","Sigur Rós","Hjaltalín"],
+ ["Menning","Í hvaða Íslendingasögu segir frá Gunnari á Hlíðarenda?","Brennu-Njáls sögu","Egils sögu","Laxdæla sögu","Grettis sögu"],
+ ["Menning","Hvað hét kona Gunnars á Hlíðarenda?","Hallgerður langbrók","Bergþóra Skarphéðinsdóttir","Guðrún Ósvífursdóttir","Auður Vésteinsdóttir"],
+ ["Menning","Hver er aðalpersóna Sjálfstæðs fólks eftir Halldór Laxness?","Bjartur í Sumarhúsum","Jón Hreggviðsson","Ólafur Kárason","Steinar í Hlíðum"],
+ ["Menning","Hver er höfundur bókanna um Erlend Sveinsson lögreglumann?","Arnaldur Indriðason","Yrsa Sigurðardóttir","Ragnar Jónasson","Ævar Örn Jósepsson"],
+ ["Menning","Hver málaði Ópið?","Edvard Munch","Gustav Klimt","Paul Gauguin","Edgar Degas"],
+ ["Menning","Hver samdi Árstíðirnar fjórar?","Antonio Vivaldi","Johann Sebastian Bach","Joseph Haydn","Georg Friedrich Händel"],
+ ["Menning","Hver er þrumuguðinn í norrænni goðafræði?","Þór","Óðinn","Loki","Baldur"],
+ ["Menning","Hvað heitir hestur Óðins?","Sleipnir","Gullfaxi","Skinfaxi","Faxi"],
+ ["Menning","Hver skrifaði Hringadróttinssögu?","J.R.R. Tolkien","C.S. Lewis","George R.R. Martin","Philip Pullman"],
+ ["Íþróttir","Hvaða verðlaun vann karlalandslið Íslands í handbolta á Ólympíuleikunum 2008?","Silfur","Gull","Brons","Engin"],
+ ["Íþróttir","Hvaða ár keppti karlalandslið Íslands fyrst í lokakeppni HM í fótbolta?","2018","2014","2010","2016"],
+ ["Íþróttir","Hvernig fór leikur Íslands og Argentínu á HM 2018?","1–1","0–0","1–0","2–1"],
+ ["Íþróttir","Í hvaða grein vann Vilhjálmur Einarsson silfur á Ólympíuleikunum 1956?","Þrístökki","Langstökki","Hástökki","Spjótkasti"],
+ ["Íþróttir","Í hvaða grein vann Vala Flosadóttir brons á Ólympíuleikunum 2000?","Stangarstökki","Hástökki","Sjöþraut","Sundi"],
+ ["Íþróttir","Með hvaða enska liði varð Eiður Smári Guðjohnsen meistari 2005 og 2006?","Chelsea","Arsenal","Liverpool","Tottenham"],
+ ["Íþróttir","Hvaða Íslendingur vann keppnina um sterkasta mann heims árið 2018?","Hafþór Júlíus Björnsson","Magnús Ver Magnússon","Jón Páll Sigmarsson","Ari Gunnarsson"],
+ ["Íþróttir","Hvaða þjóð varð heimsmeistari karla í fótbolta 2022?","Argentína","Frakkland","Brasilía","Króatía"],
+ ["Íþróttir","Hvaða land vann fyrsta HM karla í fótbolta, árið 1930?","Úrúgvæ","Brasilía","Argentína","Ítalía"],
+ ["Íþróttir","Hvað eru margar holur á fullum golfhring?","18","9","12","20"],
+ ["Íþróttir","Hvernig er treyja þess sem leiðir Tour de France á litinn?","Gul","Rauð","Græn","Bleik"],
+ ["Viðskipti","Hvaða vextir eru helsta tæki Seðlabankans gegn verðbólgu?","Stýrivextir","Dráttarvextir","Raunvextir","Jafngreiðsluvextir"],
+ ["Viðskipti","Hvert er verðbólgumarkmið Seðlabanka Íslands?","2,5%","1%","2%","4%"],
+ ["Viðskipti","Fyrir hvað stendur skammstöfunin VLF?","Verg landsframleiðsla","Vísitala lausafjár","Virði lánsfjár","Verðlagsfræði"],
+ ["Viðskipti","Hvað gerist við verð á skuldabréfum þegar markaðsvextir hækka?","Það lækkar","Það hækkar","Það stendur í stað","Það tvöfaldast"],
+ ["Viðskipti","Hver skrifaði Auðlegð þjóðanna?","Adam Smith","Karl Marx","David Ricardo","John Maynard Keynes"],
+ ["Viðskipti","Hvaða dýr táknar hækkandi hlutabréfamarkað?","Naut","Björn","Örn","Úlfur"],
+ ["Viðskipti","Hvaða dýr táknar lækkandi hlutabréfamarkað?","Björn","Naut","Refur","Skjaldbaka"],
+ ["Viðskipti","Hvaða bandaríski fjárfestingarbanki féll í september 2008?","Lehman Brothers","Goldman Sachs","Morgan Stanley","J.P. Morgan"],
+ ["Viðskipti","Fyrir hvað stendur S-ið í SVÓT-greiningu?","Styrkleika","Stefnu","Samkeppni","Sölu"],
+ ["Viðskipti","Hvað er það kallað þegar almennt verðlag lækkar?","Verðhjöðnun","Verðbólga","Stöðnun","Þensla"],
+ ["Viðskipti","Hvaða íslenska fyrirtæki gerir tölvuleikinn EVE Online?","CCP","Plain Vanilla","Meniga","Advania"],
+ ["Viðskipti","Hvað er einokun?","Einn seljandi á markaði","Einn kaupandi á markaði","Fáir seljendur á markaði","Frjáls samkeppni"],
+ ["Viðskipti","Hver stofnaði IKEA?","Ingvar Kamprad","Erling Persson","Ole Kirk Christiansen","Gustaf Dalén"],
+ ["Matur","Úr hvaða tegund hákarls er hefðbundinn kæstur hákarl?","Grænlandshákarli","Beinhákarli","Hvíthákarli","Hámeri"],
+ ["Matur","Hvað er lárpera?","Avókadó","Pera","Mangó","Papaja"],
+ ["Matur","Hvað er glóaldin?","Appelsína","Sítróna","Banani","Ferskja"],
+ ["Matur","Hvaða krydd er dýrasta krydd heims miðað við þyngd?","Saffran","Vanilla","Kardimommur","Kanill"],
+ ["Matur","Úr hvaða plöntu er tekíla gert?","Agave","Sykurreyr","Maís","Aloe vera"],
+ ["Matur","Hvaða ber gefa gini sitt einkennandi bragð?","Einiber","Krækiber","Bláber","Rifsber"],
+ ["Matur","Hvaða krydd er í íslensku brennivíni?","Kúmen","Anís","Fennel","Engifer"],
+ ["Matur","Frá hvaða landi er kimchi?","Kóreu","Japan","Kína","Víetnam"],
+ ["Matur","Frá hvaða landi er fetaostur?","Grikklandi","Ítalíu","Búlgaríu","Spáni"],
+ ["Matur","Hvert er aðalhráefnið í tófú?","Sojabaunir","Hrísgrjón","Mjólk","Hveiti"],
+ ["Matur","Hvaða ostur er notaður í tiramisu?","Mascarpone","Mozzarella","Ricotta","Parmesan"]],
+[["Ísland","Hvaða ár var hringvegurinn opnaður, þegar brýrnar á Skeiðarársandi voru teknar í notkun?","1974","1965","1980","1987"],
+ ["Ísland","Hvaða ár hófust Skaftáreldar?","1783","1755","1845","1918"],
+ ["Ísland","Hvaða biskup var hálshöggvinn í Skálholti árið 1550?","Jón Arason","Ögmundur Pálsson","Guðbrandur Þorláksson","Brynjólfur Sveinsson"],
+ ["Ísland","Hvar fæddist Jón Sigurðsson forseti?","Á Hrafnseyri","Á Bessastöðum","Á Hólum","Í Reykholti"],
+ ["Ísland","Hver samdi lagið við þjóðsöng Íslendinga?","Sveinbjörn Sveinbjörnsson","Sigvaldi Kaldalóns","Jón Leifs","Páll Ísólfsson"],
+ ["Ísland","Hvaða ár var Háskóli Íslands stofnaður?","1911","1904","1918","1930"],
+ ["Ísland","Hvaða ár hóf Ríkisútvarpið útvarpssendingar?","1930","1926","1944","1951"],
+ ["Ísland","Hvaða dýr eru á íslenska fimm króna peningnum?","Höfrungar","Þorskar","Loðnur","Krabbar"],
+ ["Ísland","Hvaða fiskur er á hundrað króna peningnum?","Hrognkelsi","Þorskur","Loðna","Karfi"],
+ ["Ísland","Hver er á fimm þúsund króna seðlinum?","Ragnheiður Jónsdóttir","Bríet Bjarnhéðinsdóttir","Vigdís Finnbogadóttir","Auður djúpúðga"],
+ ["Ísland","Hver bjó til orðið tölva?","Sigurður Nordal","Jónas Hallgrímsson","Halldór Laxness","Árni Magnússon"],
+ ["Ísland","Hvaða álver fær orku frá Kárahnjúkavirkjun?","Fjarðaál","Norðurál","Ísal","Helguvík"],
+ ["Landafræði","Hver er höfuðborg Kasakstans?","Astana","Almaty","Tashkent","Bishkek"],
+ ["Landafræði","Hver er höfuðborg Búrkína Fasó?","Ouagadougou","Bamako","Niamey","Accra"],
+ ["Landafræði","Hver er höfuðborg Bútans?","Thimphu","Katmandú","Dhaka","Lhasa"],
+ ["Landafræði","Hvaða land á flest tímabelti, að yfirráðasvæðum meðtöldum?","Frakkland","Rússland","Bandaríkin","Bretland"],
+ ["Landafræði","Hvert er stærsta landlukta ríki heims?","Kasakstan","Mongólía","Tsjad","Bólivía"],
+ ["Landafræði","Hvaða land umlykur Lesótó?","Suður-Afríka","Botsvana","Namibía","Simbabve"],
+ ["Landafræði","Hvert er dýpsta stöðuvatn heims?","Baíkalvatn","Tanganyikavatn","Kaspíahaf","Viktoríuvatn"],
+ ["Landafræði","Hvert er hæsta fjall Suður-Ameríku?","Aconcagua","Chimborazo","Huascarán","Cotopaxi"],
+ ["Landafræði","Hvaða þjóðfáni er sá eini sem er ekki ferhyrndur?","Fáni Nepals","Fáni Bútans","Fáni Katar","Fáni Sviss"],
+ ["Landafræði","Hvaða sund skilur að Asíu og Norður-Ameríku?","Beringssund","Magellansund","Hormússund","Malakkasund"],
+ ["Saga","Hvaða ár gengust Íslendingar fyrst undir Gamla sáttmála?","1262","1000","1397","1550"],
+ ["Saga","Hvaða ár var Tyrkjaránið?","1627","1550","1703","1783"],
+ ["Saga","Hver var veginn í Reykholti árið 1241?","Snorri Sturluson","Sturla Sighvatsson","Gissur Þorvaldsson","Þórður kakali"],
+ ["Saga","Hvaða lögsögumaður kvað upp úr um kristnitökuna?","Þorgeir Ljósvetningagoði","Síðu-Hallur","Snorri goði","Gissur hvíti"],
+ ["Saga","Hvaða ár féll Konstantínópel í hendur Ottómana?","1453","1204","1492","1529"],
+ ["Saga","Hver var fyrsti keisari Rómaveldis?","Ágústus","Júlíus Sesar","Neró","Trajanus"],
+ ["Saga","Hver fór með fíla yfir Alpana í stríði gegn Róm?","Hannibal","Pyrrhos","Spartakus","Alexander mikli"],
+ ["Saga","Hvaða friðarsamningar bundu enda á þrjátíu ára stríðið árið 1648?","Vestfalíufriðurinn","Versalasamningurinn","Kílarfriðurinn","Vínarfundurinn"],
+ ["Saga","Hvaða ríki varð fyrst til að veita konum kosningarétt á landsvísu, árið 1893?","Nýja-Sjáland","Finnland","Noregur","Ástralía"],
+ ["Saga","Í hvaða borg var Franz Ferdinand erkihertogi myrtur árið 1914?","Sarajevó","Vín","Belgrad","Búdapest"],
+ ["Vísindi","Hvaða frumefni hefur sætistöluna 1?","Vetni","Helín","Kolefni","Súrefni"],
+ ["Vísindi","Hvaða málmur hefur hæsta bræðslumark allra málma?","Volfram","Títan","Platína","Króm"],
+ ["Vísindi","Hvert er efnatákn kvikasilfurs?","Hg","Kv","Me","Ks"],
+ ["Vísindi","Hver raðaði frumefnunum í lotukerfi árið 1869?","Dmítrí Mendelejev","Antoine Lavoisier","John Dalton","Ernest Rutherford"],
+ ["Vísindi","Hvað heitir stærsta tungl sólkerfisins?","Ganýmedes","Títan","Kallistó","Íó"],
+ ["Vísindi","Hver er bjartasta stjarna næturhiminsins?","Síríus","Pólstjarnan","Vega","Betelgás"],
+ ["Vísindi","Við hvaða hitastig er sama tala á Celsius og Fahrenheit?","−40","0","−32","100"],
+ ["Vísindi","Hvað heitir minnsta bein mannslíkamans?","Ístað","Steðji","Hamar","Hnéskel"],
+ ["Vísindi","Hver er mælieining fyrir tíðni?","Herts","Desíbel","Pascal","Volt"],
+ ["Vísindi","Hver er kvaðratrótin af 289?","17","16","18","19"],
+ ["Vísindi","Hvað er það kallað þegar fast efni breytist beint í gas?","Þurrgufun","Uppgufun","Þétting","Bráðnun"],
+ ["Náttúra","Hvaða hryggdýr er talið lifa lengst?","Grænlandshákarl","Risaskjaldbaka","Norðhvalur","Steypireyður"],
+ ["Náttúra","Hvert er stærsta nagdýr heims?","Flóðsvín","Bifur","Broddgöltur","Bísamrotta"],
+ ["Náttúra","Hvernig er blóð kolkrabba á litinn?","Blátt","Rautt","Grænt","Glært"],
+ ["Náttúra","Hvaða hópi tilheyrir minnsti fugl heims?","Kólibrífuglum","Spörfuglum","Svölum","Finkum"],
+ ["Náttúra","Hvaða fugl nær mestum hraða í steypiflugi?","Förufálki","Gullörn","Múrsvölungur","Haförn"],
+ ["Náttúra","Hvaða ár voru minkar fyrst fluttir til Íslands?","1931","1905","1950","1968"],
+ ["Náttúra","Af hvaða blómi fæst saffran?","Krókusi","Lilju","Valmúa","Fífli"],
+ ["Menning","Í hvaða sögu segir: „Þeim var ek verst er ek unna mest“?","Laxdæla sögu","Brennu-Njáls sögu","Gísla sögu Súrssonar","Eyrbyggja sögu"],
+ ["Menning","Í hvaða eyju var Grettir sterki veginn?","Drangey","Málmey","Viðey","Flatey"],
+ ["Menning","Hvað hét hundur Gunnars á Hlíðarenda?","Sámur","Garmur","Kolur","Snati"],
+ ["Menning","Hver er aðalpersóna Heimsljóss eftir Halldór Laxness?","Ólafur Kárason","Bjartur í Sumarhúsum","Steinar í Hlíðum","Jón Hreggviðsson"],
+ ["Menning","Hver skrifaði Englar alheimsins?","Einar Már Guðmundsson","Einar Kárason","Hallgrímur Helgason","Sjón"],
+ ["Menning","Hver skrifaði 101 Reykjavík?","Hallgrímur Helgason","Mikael Torfason","Einar Kárason","Andri Snær Magnason"],
+ ["Menning","Hver leikstýrði Börnum náttúrunnar, sem var tilnefnd til Óskarsverðlauna?","Friðrik Þór Friðriksson","Hrafn Gunnlaugsson","Baltasar Kormákur","Ágúst Guðmundsson"],
+ ["Menning","Hver málaði Næturvaktina, sem hangir í Rijksmuseum í Amsterdam?","Rembrandt","Vermeer","Rubens","Frans Hals"],
+ ["Menning","Hver samdi óperuna Carmen?","Georges Bizet","Giuseppe Verdi","Giacomo Puccini","Jules Massenet"],
+ ["Menning","Hvað heitir skip goðanna sem brjóta má saman eins og dúk?","Skíðblaðnir","Naglfar","Hringhorni","Gullinbursti"],
+ ["Íþróttir","Í hvaða grein vann Bjarni Friðriksson brons á Ólympíuleikunum 1984?","Júdó","Glímu","Lyftingum","Hnefaleikum"],
+ ["Íþróttir","Hvað varð Jón Páll Sigmarsson oft sterkasti maður heims?","Fjórum sinnum","Einu sinni","Tvisvar","Sex sinnum"],
+ ["Íþróttir","Hverjum mætti Bobby Fischer í heimsmeistaraeinvíginu í Reykjavík 1972?","Boris Spassky","Anatolíj Karpov","Garrí Kasparov","Míkhaíl Tal"],
+ ["Íþróttir","Hver varði víti Messis á HM 2018?","Hannes Þór Halldórsson","Rúnar Alex Rúnarsson","Ögmundur Kristinsson","Gunnleifur Gunnleifsson"],
+ ["Íþróttir","Hvaða íslenska kona varð fyrst til að vinna heimsleikana í CrossFit tvisvar?","Anníe Mist Þórisdóttir","Katrín Tanja Davíðsdóttir","Sara Sigmundsdóttir","Þuríður Erla Helgadóttir"],
+ ["Íþróttir","Hvað eru margar greinar í tugþraut?","10","7","12","5"],
+ ["Viðskipti","Hvað mælir beta í CAPM-líkaninu?","Kerfisbundna áhættu","Heildaráhættu","Lausafjárstöðu","Arðgreiðslur"],
+ ["Viðskipti","Hvað mælir Gini-stuðullinn?","Tekjuójöfnuð","Verðbólgu","Hagvöxt","Atvinnuleysi"],
+ ["Viðskipti","Hvaða tvær stærðir tengir Phillips-kúrfan saman?","Verðbólgu og atvinnuleysi","Vexti og gengi","Hagvöxt og skatta","Sparnað og neyslu"],
+ ["Viðskipti","Hvaða tímarit gefur út Big Mac-vísitöluna?","The Economist","Forbes","Fortune","Financial Times"],
+ ["Viðskipti","Hvaða banki var fyrstur í hruninu 2008 til að leita til ríkisins og átti ríkið að eignast 75% hlut í honum?","Glitnir","Kaupþing","Landsbankinn","Straumur"],
+ ["Viðskipti","Hvaða blóm voru miðpunktur hollensku verðbólunnar á 17. öld?","Túlípanar","Rósir","Liljur","Hýasintur"],
+ ["Viðskipti","Hvaða hagfræðingur skrifaði Almennu kenninguna árið 1936?","John Maynard Keynes","Milton Friedman","Friedrich Hayek","Joseph Schumpeter"],
+ ["Viðskipti","Hvað kallast skuldabréf sem greiðir enga vexti á líftímanum en er selt með afföllum?","Eingreiðslubréf","Jafngreiðslubréf","Forgangsbréf","Hlutdeildarbréf"],
+ ["Viðskipti","Hvaða ár voru evruseðlar og evrumynt tekin í notkun?","2002","1999","2004","1995"],
+ ["Viðskipti","Hvað kallast munurinn á nafnvöxtum og verðbólgu, nokkurn veginn?","Raunvextir","Stýrivextir","Dráttarvextir","Vaxtamunur"],
+ ["Matur","Frá hvaða ítölsku borg er hefðbundið balsamedik?","Modena","Napólí","Feneyjum","Tórínó"],
+ ["Matur","Hvert er aðalhráefnið í baba ganoush?","Eggaldin","Kjúklingabaunir","Kúrbítur","Rauðrófur"],
+ ["Matur","Frá hvaða landi er rétturinn ceviche oftast talinn?","Perú","Spáni","Kúbu","Portúgal"],
+ ["Matur","Við hvaða borg er paella oftast kennd?","Valencia","Madríd","Bilbao","Sevilla"],
+ ["Matur","Hvað er umami?","Fimmta grunnbragðið","Japönsk núðlusúpa","Tegund af þangi","Eldunaraðferð"],
+ ["Matur","Hvað er spergill?","Aspas","Brokkolí","Blómkál","Sellerí"],
+ ["Matur","Hvað er ætiþistill?","Artisjúk","Aspas","Fennika","Rósakál"]]];
 const NKEY='quire-night',nesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NBACK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 let nq=null,nplay=false,ntime=null,nfrom='library',nlock=null;
-const ncfg=()=>{const d={who:[],top:NT.slice(),lv:'mix',len:10,at:'each',opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
-const nQ=k=>{const [l,i]=k.split(':').map(Number);return{lv:l,q:BANK[l][i]}};
-const npool=c=>{const L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[];L.forEach(l=>BANK[l].forEach((q,i)=>{if(c.top.includes(q[0])&&(c.opts||!/\bof these\b/i.test(q[1])))o.push(l+':'+i)}));return o};
-const nseen=k=>{const s=stats.seen||(stats.seen={}),[l,i]=k.split(':'),a=s.host||(s.host=[]),b=s['tv'+l]||(s['tv'+l]=[]);if(!a.includes(k))a.push(k);if(!b.includes(+i))b.push(+i);save()};
+const ncfg=()=>{const d={lang:/^is/i.test(navigator.language||'')?'is':'en',topis:NTI.slice(),who:[],top:NT.slice(),lv:'mix',len:10,at:'each',opts:true,sec:0,carry:null};stats.night=Object.assign(d,stats.night||{});stats.night.top=stats.night.top.filter(t=>NT.includes(t));return stats.night};
+const nQ=k=>{const is=k[0]==='i',[l,i]=k.replace('i','').split(':').map(Number);return{lv:l,q:(is?BANKI:BANK)[l][i]}};
+const ntk=c=>c.lang==='is'?'topis':'top';
+const npool=c=>{const L=c.lv==='mix'||c.lv==='up'?[0,1,2]:[+c.lv],o=[],I=c.lang==='is',tp=I&&c.topis||c.top;L.forEach(l=>(I?BANKI:BANK)[l].forEach((q,i)=>{if(tp.includes(q[0])&&(c.opts||!/\bof these\b/i.test(q[1])))o.push((I?'i':'')+l+':'+i)}));return o};
+const nseen=k=>{const s=stats.seen||(stats.seen={}),[l,i]=k.split(':'),a=s.host||(s.host=[]);if(l[0]==='i'){if(!a.includes(k))a.push(k);save();return}const b=s['tv'+l]||(s['tv'+l]=[]);if(!a.includes(k))a.push(k);if(!b.includes(+i))b.push(+i);save()};
 /* spread over the topics, fresh questions first, never the same topic twice running if it can be helped */
 function npick(c,n,used,lastT){const pool=npool(c),out=[],cnt={};let last=lastT||'';const taken=new Set(used||[]);
   let seen=new Set((stats.seen||{}).host||[]);
@@ -2814,7 +3098,7 @@ function npick(c,n,used,lastT){const pool=npool(c),out=[],cnt={};let last=lastT|
     let from=free.filter(k=>!seen.has(k));
     if(!from.length){const p=new Set(pool);stats.seen.host=stats.seen.host.filter(k=>!p.has(k)||taken.has(k));save();seen=new Set(stats.seen.host);from=free}
     const want=c.lv==='up'?Math.min(2,Math.floor(3*s/n)):c.lv==='mix'?Math.random()*3|0:null;
-    if(want!==null){const x=from.filter(k=>+k[0]===want);if(x.length)from=x;else if(c.lv==='up'){const y=free.filter(k=>+k[0]===want);if(y.length)from=y}}
+    if(want!==null){const x=from.filter(k=>nQ(k).lv===want);if(x.length)from=x;else if(c.lv==='up'){const y=free.filter(k=>nQ(k).lv===want);if(y.length)from=y}}
     const tp=shuf([...new Set(from.map(k=>nQ(k).q[0]))]).sort((a,b)=>(a===last)-(b===last)||(cnt[a]||0)-(cnt[b]||0))[0];
     const k=shuf(from.filter(x=>nQ(x).q[0]===tp))[0];out.push(k);taken.add(k);cnt[tp]=(cnt[tp]||0)+1;last=tp}
   return out}
@@ -2829,47 +3113,48 @@ const PREVN=`<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="1" y="3" width
 function openNight(from){nfrom=from;nplay=false;nq=load(NKEY);show('night')}
 function renderNight(){if(nplay&&nq)nstage();else nsetup()}
 const nseg=(key,arr,v,cls)=>`<div class="seg ${cls||''}" role="group">${arr.map(([x,t])=>`<button data-nk="${key}" data-nv="${x}" class="${String(x)===String(v)?'on':''}" aria-pressed="${String(x)===String(v)}">${t}</button>`).join('')}</div>`;
-function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'',live=nq&&!nq.over,n=npool(c).length,len=Math.min(c.len,n),carry=c.carry&&c.who.some(x=>c.carry[x]);
+function nsetup(){const c=ncfg(),el=$('#night'),draft=($('#nname')||{}).value||'',live=nq&&!nq.over,n=npool(c).length,len=Math.min(c.len,n),T=ntops(c.lang),TK=ntk(c),I=c.lang==='is',carry=c.carry&&c.who.some(x=>c.carry[x]);
   const mins=Math.max(1,Math.round(len*(c.at==='end'?1.25:1)*(c.sec===60?1.4:.85)));
-  el.innerHTML=`<div class="nset"><header class="vbar"><div class="wrap"><button class="ib nbk" data-na="leave" aria-label="Back">${NBACK}</button><h2>Quiz night</h2></div></header><div class="wrap">
-   ${live?`<div class="card"><div class="sh2"><b>Quiz in progress</b><span>Question ${Math.min(nq.i+1,nq.qs.length)} of ${nq.qs.length}</span></div><button class="btn pri" data-na="resume">Continue</button></div>`:`<p class="meta">You read the questions out loud, your friends answer, and Quire keeps score.</p>`}
-   <div class="card"><div class="sh2"><b>Who’s playing?</b><span>${c.who.length?c.who.length+(c.who.length===1?' name':' names'):'Optional'}</span></div>
-    <div class="nppl">${c.who.map((x,i)=>`<button data-nx="${i}" aria-label="Remove ${nesc(x)}"><span>${nesc(x)}</span><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`).join('')}</div>
-    ${c.who.length<8?`<form class="nadd" id="nform"><input id="nname" maxlength="16" placeholder="Player or team name" aria-label="Player or team name" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${nesc(draft)}"><button class="btn">Add</button></form>`:'<p class="meta">Eight is the most. Try playing in teams.</p>'}
-    ${carry?`<div class="sh2"><p class="meta">Scores carry on from the last round.</p><button class="nall" data-na="zero">Start from zero</button></div>`:!c.who.length?'<p class="meta">Leave this empty to just ask questions without scores.</p>':''}</div>
-   <div class="card"><div class="sh2"><b>Topics</b><button class="nall" data-na="all">${c.top.length===NT.length?'Clear all':'Select all'}</button></div><div class="ntop">${NT.map(t=>`<button data-nt="${t}" class="${c.top.includes(t)?'on':''}" aria-pressed="${c.top.includes(t)}">${t}</button>`).join('')}</div></div>
-   <div class="card"><div class="sh2"><b>Difficulty</b></div>${nseg('lv',[[0,'Easy'],[1,'Medium'],[2,'Hard']],c.lv)}${nseg('lv',[['mix','Mixed'],['up','Gets harder']],c.lv)}</div>
-   <div class="card"><div class="sh2"><b>Questions</b></div>${nseg('len',[[5,5],[10,10],[15,15],[20,20],[30,30]],c.len)}</div>
-   <div class="card"><div class="sh2"><b>How you play</b></div>
-    <label class="tg"><span>Read out four choices</span><input type="checkbox" id="nopts" ${c.opts?'checked':''}></label>
-    <p class="nlab">Give the answers</p>${nseg('at',[['each','After each one'],['end','All at the end']],c.at)}
-    <p class="nlab">Timer</p>${nseg('sec',[[0,'Off'],[15,'15 s'],[30,'30 s'],[60,'60 s']],c.sec)}</div>
-  </div></div><div class="nfoot"><div><p id="nsum">${!c.top.length?'Pick at least one topic':len<c.len?`Only ${len} question${len===1?'':'s'} match, so that’s the length`:`${len} questions, about ${mins} minutes`}</p><button class="btn pri" data-na="start" ${n?'':'disabled style="opacity:.4"'}>${carry?'Start next round':live?'Start a new quiz':'Start'}</button></div></div>`}
+  el.innerHTML=`<div class="nset"><header class="vbar"><div class="wrap"><button class="ib nbk" data-na="leave" aria-label="${L('Back','Til baka')}">${NBACK}</button><h2${L('',' style="font-size:clamp(30px,10vw,46px)"')}>${L('Quiz night','Spurningakvöld')}</h2></div></header><div class="wrap">
+   ${live?`<div class="card"><div class="sh2"><b>${L('Quiz in progress','Leikur í gangi')}</b><span>${L('Question','Spurning')} ${Math.min(nq.i+1,nq.qs.length)} ${L('of','af')} ${nq.qs.length}</span></div><button class="btn pri" data-na="resume">${L('Continue','Halda áfram')}</button></div>`:`<p class="meta">${L('You read the questions out loud, your friends answer, and Quire keeps score.','Þú lest spurningarnar upphátt, vinirnir svara og Quire telur stigin.')}</p>`}
+   <div class="card"><div class="sh2"><b>${L('Language','Tungumál')}</b></div>${nseg('lang',[['en','English'],['is','Íslenska']],c.lang)}</div>
+   <div class="card"><div class="sh2"><b>${L('Who’s playing?','Hverjir spila?')}</b><span>${c.who.length?c.who.length+L(c.who.length===1?' name':' names',c.who.length===1?' nafn':' nöfn'):L('Optional','Valfrjálst')}</span></div>
+    <div class="nppl">${c.who.map((x,i)=>`<button data-nx="${i}" aria-label="${L('Remove','Fjarlægja')} ${nesc(x)}"><span>${nesc(x)}</span><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`).join('')}</div>
+    ${c.who.length<8?`<form class="nadd" id="nform"><input id="nname" maxlength="16" placeholder="${L('Player or team name','Nafn eða lið')}" aria-label="${L('Player or team name','Nafn á leikmanni eða liði')}" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${nesc(draft)}"><button class="btn">${L('Add','Bæta við')}</button></form>`:`<p class="meta">${L('Eight is the most. Try playing in teams.','Átta er hámarkið. Prófið að spila í liðum.')}</p>`}
+    ${carry?`<div class="sh2"><p class="meta">${L('Scores carry on from the last round.','Stigin halda áfram frá síðustu umferð.')}</p><button class="nall" data-na="zero">${L('Start from zero','Byrja á núlli')}</button></div>`:!c.who.length?`<p class="meta">${L('Leave this empty to just ask questions without scores.','Slepptu nöfnunum ef þú vilt bara spyrja án stiga.')}</p>`:''}</div>
+   <div class="card"><div class="sh2"><b>${L('Topics','Efnisflokkar')}</b><button class="nall" data-na="all">${c[TK].length===T.length?L('Clear all','Hreinsa'):L('Select all','Velja alla')}</button></div><div class="ntop">${T.map(t=>`<button data-nt="${t}" class="${c[TK].includes(t)?'on':''}" aria-pressed="${c[TK].includes(t)}">${t}</button>`).join('')}</div></div>
+   <div class="card"><div class="sh2"><b>${L('Difficulty','Erfiðleikastig')}</b></div>${nseg('lv',[[0,L('Easy','Létt')],[1,L('Medium','Miðlungs')],[2,L('Hard','Erfitt')]],c.lv)}${nseg('lv',[['mix',L('Mixed','Blandað')],['up',L('Gets harder','Þyngist')]],c.lv)}</div>
+   <div class="card"><div class="sh2"><b>${L('Questions','Fjöldi spurninga')}</b></div>${nseg('len',[[5,5],[10,10],[15,15],[20,20],[30,30]],c.len)}</div>
+   <div class="card"><div class="sh2"><b>${L('How you play','Leikreglur')}</b></div>
+    <label class="tg"><span>${L('Read out four choices','Lesa upp fjóra svarmöguleika')}</span><input type="checkbox" id="nopts" ${c.opts?'checked':''}></label>
+    <p class="nlab">${L('Give the answers','Svörin koma')}</p>${nseg('at',[['each',L('After each one','Eftir hverja')],['end',L('All at the end','Öll í lokin')]],c.at)}
+    <p class="nlab">${L('Timer','Tímamörk')}</p>${nseg('sec',[[0,L('Off','Engin')],[15,'15 s'],[30,'30 s'],[60,'60 s']],c.sec)}</div>
+  </div></div><div class="nfoot"><div><p id="nsum">${!c[TK].length?L('Pick at least one topic','Veldu að minnsta kosti einn flokk'):len<c.len?L(`Only ${len} question${len===1?'':'s'} match, so that’s the length`,`Aðeins ${len} ${plu(len,'spurning passar','spurningar passa')} við valið`):L(`${len} questions, about ${mins} minutes`,`${len} spurningar, um ${mins} ${plu(mins,'mínúta','mínútur')}`)}</p><button class="btn pri" data-na="start" ${n?'':'disabled style="opacity:.4"'}>${carry?L('Start next round','Hefja næstu umferð'):live?L('Start a new quiz','Hefja nýjan leik'):L('Start','Byrja')}</button></div></div>`}
 function nstart(){const c=ncfg();const f=$('#nname');if(f&&f.value.trim())nadd(f.value);
   const ks=npick(c,c.len);if(!ks.length)return;
-  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{top:c.top.slice(),lv:c.lv,opts:c.opts,at:c.at,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
+  nq={who:c.who.slice(),carry:c.who.length&&c.carry||{},cfg:{lang:c.lang,top:c[ntk(c)].slice(),lv:c.lv,opts:c.opts,at:c.at,sec:c.sec},qs:ks.map(nitem),i:0,ph:'q',over:false};c.carry=null;save();nsave();nplay=true;show('night')}
 function nadd(v){const c=ncfg();v=v.trim().replace(/\s+/g,' ').slice(0,16);if(!v||c.who.length>=8)return;if(!c.who.some(x=>x.toLowerCase()===v.toLowerCase())){c.who.push(v);save()}}
 function nstage(){nstop();const el=$('#night'),q=nq;awake(!q.over);
   if(q.over)return nresult();
   const x=q.qs[q.i],{lv,q:Q}=nQ(x.k),n=q.qs.filter(y=>!y.tb).length,ans=q.ph==='a',end=q.cfg.at==='end';
-  const bar=(t,p)=>`<div class="nbar"><button data-na="pause" aria-label="Back to setup">${NBACK}</button><b>${t}</b>${q.ph==='q'&&!x.tb?'<button data-na="swap">Swap question</button>':'<i></i>'}</div><div class="nprog"><i style="width:${p}%"></i></div>`;
-  if(q.ph==='b'){el.innerHTML=`<div class="nplay">${bar('Answers',100)}<div class="nmid" style="justify-content:center"><h2>That was the last question</h2><p class="lead">${q.who.length?'Swap answer sheets if you’re playing on paper, then go through them together.':'Now go through the answers together.'}</p></div><div class="nact nb"><button class="btn" data-na="prev">Back</button><button class="btn pri" data-na="next">Start the answers</button></div></div>`;return}
+  const bar=(t,p)=>`<div class="nbar"><button data-na="pause" aria-label="${L('Back to setup','Til baka í stillingar')}">${NBACK}</button><b>${t}</b>${q.ph==='q'&&!x.tb?`<button data-na="swap">${L('Swap question','Skipta út')}</button>`:'<i></i>'}</div><div class="nprog"><i style="width:${p}%"></i></div>`;
+  if(q.ph==='b'){el.innerHTML=`<div class="nplay">${bar(L('Answers','Svörin'),100)}<div class="nmid" style="justify-content:center"><h2>${L('That was the last question','Þá eru spurningarnar búnar')}</h2><p class="lead">${q.who.length?L('Swap answer sheets if you’re playing on paper, then go through them together.','Skiptist á svarblöðum ef þið spilið á blaði og farið svo yfir svörin saman.'):L('Now go through the answers together.','Nú farið þið yfir svörin saman.')}</p></div><div class="nact nb"><button class="btn" data-na="prev">${L('Back','Til baka')}</button><button class="btn pri" data-na="next">${L('Start the answers','Fara yfir svörin')}</button></div></div>`;return}
   if(!ans)nseen(x.k);
   const can=x.tb?x.tb:q.who,lastA=ans&&q.i===q.qs.length-1;
-  el.innerHTML=`<div class="nplay">${bar(x.tb?'Tie-break':ans&&end?`Answer ${q.i+1} of ${n}`:`Question ${q.i+1} of ${n}`,x.tb?100:100*(q.i+(ans?1:0))/n)}<div class="nmid"><p class="cat">${Q[0]} · ${NLV[lv]}</p><h2>${Q[1]}</h2>
-   ${q.cfg.opts&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>Answer</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">First to call out the right answer wins: ${can.map(nesc).join(' or ')}.</p>`:''}
-   ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">Start ${q.cfg.sec} seconds</button>`:''}
-   ${ans&&can.length?`<div class="nwho"><p>${x.tb?'Who got it first?':'Who got it right?'}</p><div>${can.map(p=>`<button data-nm="${q.who.indexOf(p)}" class="${x.m.includes(p)?'on':''}" aria-pressed="${x.m.includes(p)}"><span>${nesc(p)}</span><b>${x.tb?'':npts(p)}</b></button>`).join('')}</div></div>`:''}</div>
-   <div class="nact ${ans||(q.i&&!x.tb)?'nb':''}">${(q.i||ans)&&!x.tb?`<button class="btn" data-na="prev">Back</button>`:x.tb&&ans?`<button class="btn" data-na="prev">Back</button>`:''}<button class="btn pri" data-na="next">${ans?(lastA?'See the result':end?'Next answer':'Next question'):end&&!x.tb?(q.i===q.qs.length-1?'Finish questions':'Next question'):'Show answer'}</button></div></div>`}
+  el.innerHTML=`<div class="nplay">${bar(x.tb?L('Tie-break','Bráðabani'):ans&&end?`${L('Answer','Svar')} ${q.i+1} ${L('of','af')} ${n}`:`${L('Question','Spurning')} ${q.i+1} ${L('of','af')} ${n}`,x.tb?100:100*(q.i+(ans?1:0))/n)}<div class="nmid"><p class="cat">${Q[0]} · ${L(NLV[lv],['Létt','Miðlungs','Erfitt'][lv])}</p><h2>${Q[1]}</h2>
+   ${q.cfg.opts&&!x.tb?`<ul class="nopt">${x.o.map((o,i)=>`<li class="${ans?(o===Q[2]?'ok':'dim'):''}"><b>${'ABCD'[i]}</b><span>${o}</span></li>`).join('')}</ul>`:ans?`<div class="nans"><span>${L('Answer','Rétt svar')}</span><b>${Q[2]}</b></div>`:x.tb?`<p class="lead">${L('First to call out the right answer wins','Sá sem kallar fyrst upp rétt svar vinnur')}: ${can.map(nesc).join(L(' or ',' eða '))}.</p>`:''}
+   ${!ans&&q.cfg.sec&&!x.tb?`<button class="ntm" data-na="timer">${L(`Start ${q.cfg.sec} seconds`,`Ræsa ${q.cfg.sec} sekúndur`)}</button>`:''}
+   ${ans&&can.length?`<div class="nwho"><p>${x.tb?L('Who got it first?','Hver var á undan?'):L('Who got it right?','Hverjir voru með rétt?')}</p><div>${can.map(p=>`<button data-nm="${q.who.indexOf(p)}" class="${x.m.includes(p)?'on':''}" aria-pressed="${x.m.includes(p)}"><span>${nesc(p)}</span><b>${x.tb?'':npts(p)}</b></button>`).join('')}</div></div>`:''}</div>
+   <div class="nact ${ans||(q.i&&!x.tb)?'nb':''}">${(q.i||ans)&&!x.tb?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:x.tb&&ans?`<button class="btn" data-na="prev">${L('Back','Til baka')}</button>`:''}<button class="btn pri" data-na="next">${ans?(lastA?L('See the result','Sjá úrslit'):end?L('Next answer','Næsta svar'):L('Next question','Næsta spurning')):end&&!x.tb?(q.i===q.qs.length-1?L('Finish questions','Ljúka spurningum'):L('Next question','Næsta spurning')):L('Show answer','Sýna svar')}</button></div></div>`}
 function nresult(){const q=nq,r=nrank(),n=q.qs.filter(x=>!x.tb).length,t=r.length?ntop():[],zero=r.length&&!r[0].p,carried=Object.keys(q.carry).some(k=>q.carry[k]);
-  const list=a=>a.length<3?a.map(nesc).join(' and '):`${a.slice(0,-1).map(nesc).join(', ')} and ${nesc(a[a.length-1])}`;
+  const list=a=>a.length<3?a.map(nesc).join(L(' and ',' og ')):`${a.slice(0,-1).map(nesc).join(', ')} ${L('and','og')} ${nesc(a[a.length-1])}`;
   const tie=r.length>1&&t.length>1&&!zero;
-  const h=!r.length?'That’s the quiz':zero?'Nobody scored':tie?`${list(t)} tie`:r.length===1?`${nesc(r[0].n)} got ${r[0].p}`:`${nesc(t[0])} wins`;
+  const h=!r.length?L('That’s the quiz','Leik lokið'):zero?L('Nobody scored','Enginn fékk stig'):tie?L(`${list(t)} tie`,`Jafntefli: ${list(t)}`):r.length===1?L(`${nesc(r[0].n)} got ${r[0].p}`,`${nesc(r[0].n)}: ${r[0].p} stig`):L(`${nesc(t[0])} wins`,`${nesc(t[0])} vinnur`);
   let pos=0;
-  $('#night').innerHTML=`<div class="nplay nres"><div class="nbar"><button data-na="done" aria-label="Close">${NBACK}</button><b>Result</b><i></i></div><div class="nmid"><h2 style="font-size:clamp(40px,12vw,60px);line-height:1">${h}</h2><p class="lead">${!r.length?`All ${n} questions asked.`:carried?`${n} questions this round. Points from earlier rounds are included.`:`After ${n} questions.`}</p>
+  $('#night').innerHTML=`<div class="nplay nres"><div class="nbar"><button data-na="done" aria-label="${L('Close','Loka')}">${NBACK}</button><b>${L('Result','Úrslit')}</b><i></i></div><div class="nmid"><h2 style="font-size:clamp(40px,12vw,60px);line-height:1">${h}</h2><p class="lead">${!r.length?L(`All ${n} questions asked.`,`${n} ${plu(n,'spurning','spurningar')} að baki.`):carried?L(`${n} questions this round. Points from earlier rounds are included.`,`${n} ${plu(n,'spurning','spurningar')} í þessari umferð. Stig úr fyrri umferðum eru talin með.`):L(`After ${n} questions.`,`Eftir ${n} ${plu(n,'spurningu','spurningar')}.`)}</p>
    ${r.length?`<ol class="nrank">${r.map((x,i)=>{if(!i||x.p!==r[i-1].p||x.t!==r[i-1].t)pos=i+1;return `<li class="${!zero&&pos===1?'w':''}"><b>${pos}</b><span>${nesc(x.n)}</span><b>${x.p}</b></li>`}).join('')}</ol>`:''}
-   <details class="nrev"><summary>All questions and answers</summary><ol>${q.qs.map(x=>{const Q=nQ(x.k).q;return `<li>${Q[1]}<b>${Q[2]}</b></li>`}).join('')}</ol></details></div>
-   <div class="nact" style="grid-auto-flow:row;position:static">${tie?'<button class="btn pri" data-na="tie">Ask a tie-break question</button>':''}<button class="btn ${tie?'':'pri'}" data-na="again">Another round</button><button class="btn" data-na="fixlast">Change the last answer</button></div></div>`}
+   <details class="nrev"><summary>${L('All questions and answers','Allar spurningar og svör')}</summary><ol>${q.qs.map(x=>{const Q=nQ(x.k).q;return `<li>${Q[1]}<b>${Q[2]}</b></li>`}).join('')}</ol></details></div>
+   <div class="nact" style="grid-auto-flow:row;position:static">${tie?`<button class="btn pri" data-na="tie">${L('Ask a tie-break question','Spyrja bráðabanaspurningar')}</button>`:''}<button class="btn ${tie?'':'pri'}" data-na="again">${L('Another round','Önnur umferð')}</button><button class="btn" data-na="fixlast">${L('Change the last answer','Breyta síðasta svari')}</button></div></div>`}
 function nnext(){const q=nq,x=q.qs[q.i],last=q.i===q.qs.length-1,end=q.cfg.at==='end'&&!x.tb;
   if(q.ph==='b'){q.ph='a';q.i=0}
   else if(q.ph==='q'){if(end){if(last)q.ph='b';else q.i++}else{q.ph='a';fx('good')}}
@@ -2881,26 +3166,26 @@ function nprev(){const q=nq,end=q.cfg.at==='end'&&!q.qs[q.i].tb;
   else if(q.ph==='a'){if(!end)q.ph='q';else if(q.i)q.i--;else{q.ph='b';q.i=q.qs.length-1}}
   else if(q.i){q.i--;if(!end)q.ph='a'}
   nsave();nstage();scrollTo(0,0)}
-function ntimer(b){if(ntime){nstop();b.className='ntm';b.textContent=`Start ${nq.cfg.sec} seconds`;return}
+function ntimer(b){if(ntime){nstop();b.className='ntm';b.textContent=L(`Start ${nq.cfg.sec} seconds`,`Ræsa ${nq.cfg.sec} sekúndur`);return}
   const e=Date.now()+nq.cfg.sec*1000;let shown=-1;b.className='ntm run';
-  const go=()=>{const s=Math.max(0,Math.ceil((e-Date.now())/1000));if(s===shown)return;shown=s;b.textContent=s?`${s} seconds left`:'Time’s up';if(s&&s<=5)fx('tap');if(!s){nstop();b.className='ntm end';b.disabled=true;fx('lose')}};
+  const go=()=>{const s=Math.max(0,Math.ceil((e-Date.now())/1000));if(s===shown)return;shown=s;b.textContent=s?L(`${s} seconds left`,`${s} ${plu(s,'sekúnda','sekúndur')} eftir`):L('Time’s up','Tíminn er búinn');if(s&&s<=5)fx('tap');if(!s){nstop();b.className='ntm end';b.disabled=true;fx('lose')}};
   ntime=setInterval(go,200);go()}
 $('#night').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=ncfg(),d=b.dataset;
   if(d.nx!=null){c.who.splice(+d.nx,1);save();nsetup();return}
-  if(d.nt){c.top=c.top.includes(d.nt)?c.top.filter(x=>x!==d.nt):[...c.top,d.nt];save();nsetup();return}
+  if(d.nt){const K=ntk(c);c[K]=c[K].includes(d.nt)?c[K].filter(x=>x!==d.nt):[...c[K],d.nt];save();nsetup();return}
   if(d.nk){c[d.nk]=/^\d+$/.test(d.nv)?+d.nv:d.nv;save();nsetup();return}
   if(d.nm!=null){const x=nq.qs[nq.i],p=nq.who[+d.nm];const had=x.m.includes(p);if(x.tb)x.m=had?[]:[p];else x.m=had?x.m.filter(y=>y!==p):[...x.m,p];fx(had?'tap':'good');nsave();const y=scrollY;nstage();scrollTo(0,y);return}
   switch(d.na){
     case 'leave':nstop();if(nfrom==='detail')showDetail('trivia');else show('library');break;
-    case 'all':c.top=c.top.length===NT.length?[]:NT.slice();save();nsetup();break;
+    case 'all':{const K=ntk(c),T=ntops(c.lang);c[K]=c[K].length===T.length?[]:T.slice()};save();nsetup();break;
     case 'zero':c.carry=null;save();nsetup();break;
     case 'start':nstart();break;
     case 'resume':nplay=true;show('night');break;
     case 'pause':nplay=false;nstop();awake(false);show('night');break;
     case 'next':nnext();break;case 'prev':nprev();break;
     case 'timer':ntimer(b);break;
-    case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k);nsave();nstage()}else{b.textContent='No more left'}break}
-    case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({top:NT,lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
+    case 'swap':{const q=nq,x=q.qs[q.i],o=nQ(x.k),used=q.qs.map(y=>y.k);let k=npick({lang:q.cfg.lang,top:[o.q[0]],lv:o.lv,opts:q.cfg.opts},1,used)[0]||npick(q.cfg,1,used)[0];if(k){q.qs[q.i]=nitem(k);nsave();nstage()}else{b.textContent=L('No more left','Ekki fleiri til')}break}
+    case 'tie':{const k=npick({...nq.cfg,opts:false},1,nq.qs.map(y=>y.k))[0]||npick({lang:nq.cfg.lang,top:ntops(nq.cfg.lang),lv:'mix',opts:false},1,nq.qs.map(y=>y.k))[0];if(!k)break;nq.qs.push({...nitem(k),tb:ntop()});nq.i=nq.qs.length-1;nq.ph='q';nq.over=false;nsave();nstage();scrollTo(0,0);break}
     case 'fixlast':nq.over=false;nq.i=nq.qs.length-1;nq.ph='a';nsave();nstage();scrollTo(0,0);break;
     case 'again':{const o={};nq.who.forEach(n=>{o[n]=npts(n)});c.carry=nq.who.length?o:null;save();nq=null;nsave();nplay=false;awake(false);show('night');break}
     case 'done':nq=null;nsave();nplay=false;awake(false);if(nfrom==='detail')showDetail('trivia');else show('library')}});
@@ -2936,7 +3221,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='7';$('#ver').textContent=`Version ${VER}`;
+const VER='8';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});
