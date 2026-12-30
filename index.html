@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quire</title>
-<meta name="claude:search" content="Quire is a puzzle compendium app with fifteen games: Sudoku, Skyscrapers, Kakuro, Binairo, Hitori, Nonogram, Star Battle, Slitherlink, Lights Out, Minesweeper, a sliding fifteen puzzle, Tower of Hanoi, a cryptogram, a word-grouping game and a trivia quiz. Logic hints explain the next step, levels unlock as you go, a daily set builds a streak, a weekly challenge sets five hard puzzles, and medal-style badges unlock as you play. An archive calendar replays past issues and a friends board compares daily times. Styled like a printed puzzle magazine with bold flat colour tiles, similar to a newspaper games section.">
+<meta name="claude:search" content="Quire is a puzzle compendium app with sixteen games: Crossword, Sudoku, Skyscrapers, Kakuro, Binairo, Hitori, Nonogram, Star Battle, Slitherlink, Lights Out, Minesweeper, a sliding fifteen puzzle, Tower of Hanoi, a cryptogram, a word-grouping game and a trivia quiz. Logic hints explain the next step, levels unlock as you go, a daily set builds a streak, a weekly challenge sets five hard puzzles, and medal-style badges unlock as you play. An archive calendar replays past issues and a friends board compares daily times. Styled like a printed puzzle magazine with bold flat colour tiles, similar to a newspaper games section.">
 <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -904,6 +904,49 @@ h1,h2,h3{text-wrap:balance}
 .nppl button>b{font-weight:850;opacity:.75}
 .nset .nall{white-space:nowrap;flex:none}
 .nrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.nrow:empty{display:none}.nrow .ntm{margin-top:0}
+/* ---------- crossword ---------- */
+.xw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;padding:2px;background:var(--ink);border-radius:8px;width:min(100%,430px,max(230px,calc(100dvh - 372px)));margin-inline:auto;touch-action:manipulation}
+.xw .bk{aspect-ratio:1}
+.xw button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:2px;background:var(--surf);color:var(--ink);font-weight:700;font-size:calc(min(92vw,430px)/var(--n)*.52);line-height:1;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden}
+.xw.sm button{font-size:clamp(17px,5.2vw,25px)}
+.xw button small{position:absolute;top:2px;left:3px;font-size:clamp(8px,2.4vw,11px);font-weight:600;line-height:1}
+.xw button b{font-weight:inherit;transform:translateY(8%)}
+.xw .w{background:color-mix(in srgb,var(--g) 24%,var(--surf))}
+.xw .sel{background:var(--mus);color:#1b1b1b}
+.xw .rv b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.xw .bad{color:var(--tom)}.xw .bad.sel{color:#8f1f0c}
+.xw .bad::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 47%,currentColor 47% 53%,transparent 53%);opacity:.55}
+.xw.won button{background:color-mix(in srgb,var(--g) 24%,var(--surf));color:var(--ink);animation:xwp .45s both;animation-delay:calc(var(--d)*28ms)}
+@keyframes xwp{40%{background:var(--g);color:#fff;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.xw.won button{animation:none}}
+.xcl{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:stretch;min-height:62px;margin:12px 0 0;border-radius:14px;background:var(--g);color:#fff;overflow:hidden}
+.xcl button{border:0;background:none;color:inherit;padding:0;display:grid;place-items:center;font:inherit}
+.xcl button:active{background:rgba(0,0,0,.14)}
+.xcl .c{display:block;text-align:left;padding:8px 2px;align-self:center;min-height:46px;font-size:17px;font-weight:600;line-height:1.25}
+.xcl .c b{font-weight:850;font-stretch:84%;margin-right:7px;white-space:nowrap}
+#board>div>.xkb{padding-top:12px}
+.xkb .aux{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+.xkb .aux button{max-width:none;min-height:42px;font-size:15px}
+.xkb .bs{max-width:64px;flex:1.5;display:grid;place-items:center}
+#board>div>.xls{margin-block:0;padding-bottom:12px}
+.xls .hd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:4px 2px 8px;z-index:1}
+.xls h3{margin:14px 4px 4px;font-size:21px;font-weight:850;font-stretch:80%}
+.xls ol{list-style:none;margin:0;padding:0}
+.xls li button{width:100%;border:0;background:none;color:var(--ink);text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:10px 8px;min-height:46px;border-radius:10px;font-size:17px;line-height:1.3;align-items:center}
+.xls li button>b{font-weight:850;font-variant-numeric:tabular-nums}
+.xls li .on{background:color-mix(in srgb,var(--g) 18%,var(--surf))}
+.xls li .full{color:var(--mut)}
+.xls li small{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-height:700px){.xkb .aux button{min-height:38px}.xcl{min-height:54px;margin-top:8px}.xcl .c{font-size:16px;padding-block:4px}.xw{width:min(100%,430px,max(200px,calc(100dvh - 384px)))}}
+.xw{background:light-dark(#151515,#000)}
+.xw button{background:light-dark(#fff,#34342f)}
+.xw .w{background:color-mix(in srgb,var(--g) light-dark(24%,60%),light-dark(#fff,#34342f))}
+.xw .w{background:light-dark(color-mix(in srgb,var(--g) 24%,#fff),color-mix(in srgb,var(--g) 62%,#34342f))}
+.xw .sel{background:var(--mus);color:#1b1b1b}
+.xw .bad{color:light-dark(var(--tom),#ff9b85)}.xw .bad.sel{color:#8f1f0c}
+.xw.won button{background:light-dark(color-mix(in srgb,var(--g) 24%,#fff),color-mix(in srgb,var(--g) 62%,#34342f))}
+#coach:not([hidden])~#board .xkb .aux{display:none!important}
+#coach:not([hidden])~#board .xw{width:min(100%,430px,max(190px,calc(100dvh - 526px)))}
 </style>
 <script>
 {
@@ -1683,7 +1726,8 @@ init(el,ctx){
 const GROWN='2026-12-25',WAS={crypto:37,cn:16,cnh:12,tv0:129,tv1:33,tv2:34};
 const oldDay=c=>c.mode==='weekly'?wkNum(today())<=wkNum(GROWN):c.day<GROWN;
 const ORD={},orderOf=(key,n)=>ORD[key]||(ORD[key]=[...shuf(range(n).slice(WAS[key]),seeded('new|'+key)),...shuf(range(WAS[key]),seeded('old|'+key))]);
-const turn=day=>Math.max(0,Math.floor((dayNum(day)-dayNum(GROWN))/3));
+const XW0='2026-12-31'; // first issue with a crossword
+const turn=day=>day<XW0?Math.max(0,Math.floor((dayNum(day)-dayNum(GROWN))/3)):2+Math.floor((dayNum(day)-dayNum(XW0))/4);
 const issueDeal=(key,n,k,t)=>{const o=orderOf(key,n);return range(k).map(j=>o[(t*k+j)%n])};
 function deal(key,n,k,ctx){
   const box=stats.seen||(stats.seen={}),seen=new Set(box[key]||[]);let out;
@@ -2387,10 +2431,113 @@ init(el,ctx){
       if(d)return null;const e=range(E).find(e=>solE[e]&&u[e]!==1);if(e==null)return null;u[e]=1;flash({t:'e',i:e});check();return 'No quick rule applies here, so one line was drawn for you.'}};
 }};
 
-const GAMES=[sudoku,sky,kakuro,binairo,hitori,nonogram,stars,slither,lights,mines,slide,hanoi,crypto,connect,trivia];
+/* ---------- Crossword ---------- */
+/* each entry: grid row by row (. is a block), across clues, down clues, both in reading order of their lines */
+const XWORDS=[
+[[".CHAT.RAGEGIVENAMEN.SENT.",["Informal conversation","Blind fury","Handed over","Last word of a prayer","Posted or emailed"],["Neither liquid nor solid","It doesn’t pay, they say","Safe place","007, for one","Downing Street’s famous number"]],
+ [".SHOE.TOWNWOUNDELSE.BEER.",["Oxford or brogue","Bigger than a village","Cut or gash","Otherwise","Pint in a pub"],["Spider’s trap","Took without asking","Full ___ (poker hand)","One with the deeds","Finish"]],
+ [".MET.BOARDANGERDELAY.YET.",["Came face to face with","Chess surface","One of the seven deadly sins","Train passenger’s annoyance","So far"],["Not good","It makes the world go round, in Cabaret","Two under par","Trick’s alternative","Like a desert"]],
+ [".PAY.MERITEAGERTRULY.LED.",["What an employee earns","Deserve","Keen as mustard","Yours ___","Was in front"],["Encountered","Oyster’s treasure","Have a row","Give way","Attempt"]],
+ ["..SUN.POPEALLOWGAIN.END..",["Centre of our solar system","Head of the Vatican","Permit","No pain, no ___","Stop"],["Stone or Bronze follower","What to do before you act","Not hollow","Once ___ a time","Fresh out of the box"]],
+ ["..SIRPLATELEVELENEMYADD..",["Knight’s title","Dinner holder","Video game stage","Foe","Put two and two together"],["“Not guilty”, for example","Give for a while","Rescued","Thing on a list","Depend (on)"]],
+ ["..EATSCAREHOTELIDEALPEN..",["Have a meal","Frighten","Red buy in Monopoly","Just perfect","It’s mightier than the sword"],["Ocean liner","Programmer’s output","Finished, as dinner","Length times width","Show’s partner, in school"]],
+ ["..ERA.PLUGRADIOOPEN.WAR..",["Notable stretch of history","Bath stopper","Marconi’s medium","Ready for customers","Peace’s opposite"],["Use the oars","Dad, to some","More senior","Spoil completely","In the past"]],
+ ["..CAR.DARETRUMPEASY.AGE..",["It might be hatchback","Truth or ___","Beat, in a card game","A piece of cake","Candles on a cake show it"],["Earl Grey, for one","Pull along the ground","Reason why something happens","Soldiers, collectively","One lift of a dumbbell"]],
+ [".DAME.AWAYSNAKEACRE.DEER.",["Judi Dench’s title","Not at home","Creature that sheds its skin","Patch of farmland","Bambi, for example"],["Feeling blue","Waltz or tango","Conscious","Creator","Storm’s calm centre"]],
+ ["..WOWSLOPETIMESEVENTPEN..",["“That’s amazing!”","Ski run","New York newspaper, with “The”","Item on a calendar","Biro, for example"],["Stair part","Not recorded","Half the population","Unlocked","Where the sun sets"]],
+ ["CARE.ALARMMETREPRIOR.TORE",["Kindness and attention","Morning wake-up call","A bit more than a yard","Earlier","Ripped"],["Tents and a fire, perhaps","Wide awake","Two to one, for example","Mistake","Nothing more than"]],
+ ["CASH.ACTORSTORETENSE.DEED",["Notes and coins","Stage performer","Corner shop, for one","On edge","House owner’s document"],["Everyone in the play","Performed","Fruit’s hard centre","Stable animal","Marsh plant"]],
+ [".PUT.MINORALIKENOTED.TEN.",["Set down","Person too young to vote","Very much the same","Jotted down","Half a score"],["Word before hole or kind","Cockpit occupant","Join together","Arcade coin","Stop light’s colour"]],
+ ["JOB..AWAY.RESET.DEAR..DRY",["Nine-to-five","Home’s opposite, in football","Turn off and on again","Letter opener?","Like a good martini"],["Jam container","Was in debt to","Founded (on)","2026, for one","Have a go"]],
+ ["AGO..DONE.DAILY.LOSE..NET",["Long, long ___","Completely cooked","Every 24 hours","Fail to win","Tennis court divider"],["Do a sum","Striker’s aim","It may bring a tear to your eye","What ___ is new?","Not so far"]],
+ ["BUS..USES.METAL.RULE..PET",["Red double-decker in London","Employs","Gold or iron","Be king or queen","Cat, dog or goldfish"],["What you sit on","Person with a login","Joke’s first half","Time for bargains","Allow"]],
+ ["GET..OCEANSHAREHOMES..SAT",["Fetch","Pacific, for one","Divide with others","Estate agent’s listings","Took a seat"],["“My goodness!”","Cave’s reply","They play in leagues","Region","Bird’s home"]],
+ ["LEG..EXILESPRAYSOLVE..SAD",["Drumstick, on a chicken","Napoleon’s fate","Perfume bottle’s output","Crack, as a mystery","Unhappy"],["Not as much","World trade fair, for short","Young women","It flows from a volcano","Looked at"]],
+ [".SOFTSCARYLOSERARISEMESH.",["Like a pillow","Like a good horror film","One who didn’t win","Get up","Net material"],["Shut loudly","Final result","Desert watering place","Not frozen or tinned","Rubber ring on a wheel"]],
+ ["STEP.ARROWLEASETASTE.DESK",["Dance move","Archer’s ammunition","Flat agreement","Sweet, sour, salty or bitter","Office furniture"],["It goes with pepper","Stair surface","Rub out","Goal’s two uprights","Seven days"]],
+ ["EGG..NORTHDAIRYSLEEP..FEE",["Breakfast item that may be scrambled","Compass needle’s target","Milk, butter and cheese","Forty winks","Charge for a service"],["They may be split, in hair","Football score","Deep sadness","It gives you shade in summer","Over-the-top publicity"]]],
+[[".LUMP..FINAL..AVATAR.NEW.YOU.RADIUS..RANGE..EDGE.",["Sugar cube, for example","Last game of a tournament","Blue alien film of 2009","Recently made","The person reading this","Half a diameter","Mountains in a line","Brink"],["Supporter in the stands","Onion’s partner on a plate","Not knowing","Yoga need","Father’s Day honouree","On the pitch, not on the bench","Paris’s Moulin ___","Put to work"]],
+ ["SPAM...LURE...OPENED.WIN.ART.LARGER...ELSE...DESK",["Unwanted emails","Fishing temptation","Lifted the lid","Come first","Gallery display","Bigger","“Anything ___?”","Where homework gets done"],["Not fast","Student, or part of the eye","Gladiator’s workplace","Chess pieces, informally","Like Liverpool’s shirts","Golfer’s delight","Bride’s outfit","Long hard walk"]],
+ ["STOP...WIPE...ALERT..PERFORM..AUDIO...MASS...EYES",["Word on a red octagon","Clean the table","Watchful","Entertain an audience","Sound, not video","Weight’s scientific cousin","Potato’s sprouting spots"],["Trade","Bathroom wall square","It’s not over until the fat lady sings","Scent","The present day","What the sun does each morning","It doesn’t grow on rolling stones"]],
+ ["SOUP...OWNER..LISTEN.ONE.MAN.GENOME..NOTES...WEST",["Starter with a spoon","Dog’s human","Pay attention with your ears","Unit’s value","The Isle of ___","Full set of DNA","Musician’s written sounds","Left on a map"],["Unaccompanied","In debt","Hidden from view","Cat or canary","This very moment","Couch potato’s gadget","Labels on badges","Egg holder"]],
+ ["....EAT..DRAMA..RISENLOADINGANGEL..STORY..TON....",["Have some food","Theatre genre","Up, like the morning sun","Progress bar’s message","Christmas tree topper","Bedtime request","A thousand kilos"],["After all the others","Jump ___ the bandwagon","Fire breather","Jockey","Without any trouble","Congregation’s closer","Sharp flavour"]],
+ ["..WORM...AREAS..REACHSAT.SKYAMINO..DEMON...NEWS..",["Early bird’s catch","Regions","Stretch out an arm to get","Was in session","Where clouds drift","___ acid (building block of protein)","Evil spirit","The headlines at six"],["Down in the dumps","“So be it”","1939 to 1945, for many","Rock with metal in it","Right away","Answers to “Why?”","Truck maker with a bulldog mascot","Not outgoing"]],
+ [".OWN...FRAUD..EDITED.WET.COW.RESIDE..RIDGE...TEE.",["Have the title to","Crime involving deception","Cut and corrected","Soaked","Animal that says moo","Live (in)","Mountain crest","Golfer’s little peg"],["Not many","Alphabetical ___","Order taker","Squirrel’s stash item","Command to a dog","Make up your mind","Avoid by jumping aside","Tiny, in Scotland"]],
+ ["...SPOT..VALVE..IDEALDID.ALLIDEAS..ALONE..LEST...",["Leopard’s mark","Trumpet part","Could not be better","Performed the task","Everything","Brainstormer’s output","By yourself","For fear that"],["Old phone feature","Not busy","YouTube uploads","Tear-jerking","Picnic invader","Magic word","Cricket ground, or egg-shaped","Reveal, as a secret"]],
+ ["STAR...ERROR..TURBO..SEE.TOY..SHARE..TOTAL...TELL",["Movie celebrity","404, for one","Boost for a car engine","Lay eyes on","Santa’s cargo item","Portion on the stock market","Grand sum","What poker players try to spot"],["Tennis match parts","Not false","Police action","Hold up a bank","Like fresh tea","Turn like a wheel","Spoken, as an exam","Shout"]],
+ ["..BLAST..ROUTE.LETTERSEA.HAMPATROL.USHER..NEEDS..",["Explosive burst","Satnav’s suggestion","Item for the postbox","Blue on a globe","Pizza topping with pineapple","Night guard’s round","Cinema seat finder","Must have"],["Whirled around","Tenant’s contract","Inhale and exhale","Auction item","Like a ripe tomato","Novelists","Pinch","Half a school year, perhaps"]],
+ ["...TEST...EXPO..SLAINASPECTSREACT..TACO...STEM...",["Exam","World fair, for short","Killed, as a dragon","Features or facets","Respond","Mexican folded snack","Wine glass’s slim part"],["Culture ministry’s concern","Chair or sofa","The final frontier, on Star Trek","Phone company’s industry","Precise","Roast meat’s turning rod","Lots and lots"]],
+ ["...CRAB...AURA.METRICCAR.ASKENABLE.NOSE...TREE...",["Beach creature that walks sideways","Distinctive glow","Kilometres-and-kilos system","Garage occupant","Pose a question","Make possible","Pinocchio’s growing feature","It has bark but no bite"],["Euro’s hundredth","Lord’s country house","Clean a whiteboard","Nine-lived animal","Buzzing pollinator","In the countryside","Come up, as a problem","Spine’s place"]]],
+[["ALL..CHEFCUE..REALTRAP.EASYSEPARATE....YET....COMPOSEDPOPE.ROLEOVEN..USETENT..RED",["“___ aboard!”","Kitchen boss","Actor’s signal","Genuine","Mouse’s danger","Simple","Not joined","“Are we there ___?”","Wrote, like Mozart","Francis or Benedict","Part in a film","Bread’s birthplace","Put into action","Festival accommodation","Stop signal"],["Parts of a play","Tea brewer","Fishing bait","Small sheltered bay","Big jump","24/7, like some shops","What the bill asks for","Gym set unit","Inventor","What a radiator gives","Like lemons","Effortlessness","“Or ___!”","Insect that ends up in soup","Good ___ (kind act)"]],
+ ["SEAL..OLDPAGE..LIEAREA.DIVE...DRIVER.PLEASED.LEARNT...ENDS.ATOMACE..NONEPEN..TEEN",["Animal that claps in cartoons","Not young","Book leaf","What Pinocchio told","Floor space","Jump into the pool","Golf club, or person in the front seat","Happy","Picked up new knowledge","Shoelace tips","Tiny building block","Top card","Not a single one","Writer’s tool","Secondary school pupil, usually"],["Place for a massage","Frog’s move","Corn unit","British coppers","How old you are","Weighed down","Heads of government","Went for a jog","Far away","Martini garnish","Part that may get stubbed","Was alive","Number of noses you have","Animals with antlers","Gentlemen"]],
+ ["JEDI..CANOPEN..OWEBIAS.DRAWSCRUTINY....LEG....CLINICALMAIN.TAMEOFF..AREABET..LEND",["Luke Skywalker, eventually","Soup container","Sesame command","Be in the red","Unfair leaning","Neither win nor lose","Close examination","Table support","Like a hospital setting","Most important","Not wild","Light switch position","Neighbourhood","Place a wager","Give out, as a library does"],["Work positions","Angry crowd","Grand in scale","Latte seller","Letter’s first word","Ride up to the top floor","Diabetic’s injection","Two hands’ worth of fingers","Not analogue","Cob’s contents","TLC","On holiday, perhaps","End of grace","___ Year’s Eve","Heavy metal once used in pipes"]],
+ ["ERA.SANG.GIG.TRAINOPERATIVE.EDIT.LET...PET...DOG.MENU.AWARENESSDEMON.SEA.DEBT.TRY",["Period of history","Performed a song","Band’s booking","Platform arrival","In working order","Fix a typo","Allowed","Fluffy family member","Fido, for one","Waiter’s handout","Knowing that something exists","Mischievous spirit","Dead ___ (salty lake)","What a mortgage is","Rugby score"],["Sense of self-importance","Father","Ready to eat, as a banana","Was due to pay","Like good cheddar","Monopoly or Scrabble","Tear","Steal from","Bank’s monthly mailing","Painter’s creation","Countdown’s start, often","Hammer’s target","Twigs and feathers, assembled","Donate","Person logged in","Goalkeeper’s backdrop","Put into words"]],
+ [".WAR..BARPAGE.PACEAGES.LINEDEDICATED...GUT...IDENTICALMODE.NAMEAVID.USEDMET..MEN.",["What is it good for? Absolutely nothing, in song","Place to order a drink","Book part you turn","Fast walker’s rate","Ice and Stone, for two","Queue","Devoted","Beer belly","Like some twins","Fashion’s à la ___","It’s on your passport","Enthusiastic, as a reader","Second-hand","The ___ Office (UK weather service)","They’re from Mars, according to a book"],["Helicopter landing spot","Mosque leader","Weekly pay","Bird of peace","Grew older","Change a photo or a text","Quit a job","Barber’s service","Credit card colour above gold","Fishhook’s worm","Sherlock’s assignment","Teenage skin complaint","Word after a blessing","Woodwind mouthpiece","Conducted"]],
+ ["CRY...MADLIAR.BABAACRE.ALLYPENALTIES...LET...INCIDENCERIOT.READONLY.YANGNET...TEE",["Shed tears","Like a hatter","Person with pants on fire","Ali who found the forty thieves","Just over 4,000 square metres","Friend in wartime","Shoot-out shots in football","___ it go (Frozen hit)","How often something happens","Street uprising","Enjoyed a novel","Just","Yin’s partner","Fisherman’s catcher","Casual shirt, for short"],["Applaud","Shirt smoother","Sushi grain","Cat’s number of lives","Knitter’s need","Young male horse","Kind of TV show","Low-energy light","Phone part that always runs out","Timbuktu’s country","Tidy","Willing and ___","Candy ___ (Christmas sweet)","There are seven in a week","Slight advantage"]],
+ ["ADD...ROBGAIN..OWEEDGE.LUNG...WHITE..SPEAKER..TASTE...FONT.LIARONE..YOGAGEL...NOW",["Tot up","Take from a till, say","Put on, as weight","Be obliged to repay","Cliff’s danger zone","Breathing organ","Like fresh snow","Party’s sound source","What your tongue does","Arial or Helvetica","One whose word is worthless","Lowest whole positive number","Mat exercise","Hair styler’s goo","Immediately"],["The Ice ___","Harbour hazard for ships","Bad joke teller","What you skim across a lake","What gardeners and archaeologists do","Judges on a talent show","Most recent","Magician’s rabbit home","Probable","Bus’s path","Charged particle","Landlord","Years ___","Plead","Like sushi fish"]],
+ ["ROW..IDLEAVID.MOONMERE.MOOD.NETWORKS...AIR...ADMITTED.COAL.AXISISLE.LIVEDEED..TEE",["Argument, or line of seats","Not working","Keen","Neil Armstrong’s destination in 1969","No more than","Bad ___ (grumpiness)","LANs, for example","What balloons hold","Confessed","Santa’s gift to the naughty","Line the Earth turns on","Small island","Happening right now, on TV","Legal paper for a house","Golf ball’s perch"],["Male sheep","Lemon juice, chemically","Where a turkey spends Christmas morning","Amount of medicine","Electrician’s strand","Like a bull or a cockerel","Full of small particulars","Clever humour","Living for ever","Knock on it","Way out","“___ before you leap”","Swan ___","Finishes","Notice"]]],
+];
+const xword={id:'xword',name:'Crossword',grp:3,col:'tea',desc:'Hand-written clues in fully crossing grids.',levels:['5×5','7×7','9×9'],
+rules:'Answer the clues to fill the grid. Tap a square to start there, and tap it again to switch between across and down. Every letter belongs to two words, so each answer helps with the ones that cross it. Three underscores in a clue mark a missing word. Check marks wrong letters, and a hint fills one in.',
+prev:'',
+init(el,ctx){
+  const lv=ctx.level,n=[5,7,9][lv],N=n*n,S=ctx.saved&&ctx.saved.lv===lv?ctx.saved:null;let qi,u,rv,sel,dir,bad=new Set(),aided,list=false,won=false;
+  if(S)({qi,u,rv,sel,dir,aided}=S);else{qi=deal('xw'+lv,XWORDS[lv].length,1,ctx)[0];u=Array(N).fill('');rv=Array(N).fill(0);dir=0;aided=false}
+  const [gr,A,D]=XWORDS[lv][qi],bl=[...gr].map(c=>c==='.'),W=[],at=[Array(N).fill(-1),Array(N).fill(-1)];
+  [A,D].forEach((cl,o)=>{let q=0;for(let r=0;r<n;r++){let run=[];for(let k=0;k<=n;k++){const i=o?k*n+r:r*n+k;if(k<n&&!bl[i])run.push(i);else if(run.length){run.forEach(j=>at[o][j]=W.length);W.push({o,cells:run,clue:cl[q++]});run=[]}}}});
+  const num=Array(N).fill(0);let c0=0;for(let i=0;i<N;i++)if(!bl[i]&&W.some(w=>w.cells[0]===i))num[i]=++c0;
+  W.forEach(w=>w.n=num[w.cells[0]]);const ORDER=range(W.length).sort((a,b)=>W[a].o-W[b].o||W[a].n-W[b].n);
+  if(sel==null)sel=W[ORDER[0]].cells[0];
+  const cur1=()=>at[dir][sel],full=w=>W[w].cells.every(i=>u[i]);
+  const arrow=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  el.innerHTML=`<div class="xg"><div class="xw${n>7?' sm':''}" style="--n:${n}">${range(N).map(i=>bl[i]?'<div class="bk"></div>':`<button data-i="${i}" style="--d:${(i/n|0)+i%n}">${num[i]?`<small>${num[i]}</small>`:''}<b></b></button>`).join('')}</div>
+    <div class="xcl"><button data-m="-1" aria-label="Previous clue">${arrow('M15 5l-7 7 7 7')}</button><button class="c" data-m="0" aria-live="polite"></button><button data-m="1" aria-label="Next clue">${arrow('M9 5l7 7-7 7')}</button></div></div>
+    <div class="kb xkb"><div class="aux"><button data-a="list">All clues</button><button data-a="check">Check</button></div>${['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((r,j)=>`<div>${[...r].map(k=>`<button data-k="${k}">${k}</button>`).join('')}${j===2?`<button data-k="" class="bs" aria-label="Delete">${arrow('M9 6h11v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5')}</button>`:''}</div>`).join('')}</div><div class="xls" hidden></div>`;
+  const xg=el.querySelector('.xg'),gb=el.querySelector('.xw'),cb=el.querySelector('.xcl .c'),kb=el.querySelector('.xkb'),ls=el.querySelector('.xls'),cells={};gb.querySelectorAll('button').forEach(b=>cells[b.dataset.i]=b);
+  const letters=w=>`${W[w].cells.length} letters`;
+  const draw=()=>{const w=cur1(),inw=new Set(W[w].cells);
+    for(const i in cells){const b=cells[i],j=+i;b.lastChild.textContent=u[j];b.className=[j===sel?'sel':inw.has(j)?'w':'',bad.has(j)?'bad':'',rv[j]?'rv':''].join(' ').trim();b.setAttribute('aria-label',`Row ${(j/n|0)+1}, column ${j%n+1}, ${u[j]||'empty'}`)}
+    cb.innerHTML=`<b>${W[w].n} ${W[w].o?'down':'across'}</b>${W[w].clue}`;cb.setAttribute('aria-label',`${W[w].n} ${W[w].o?'down':'across'}: ${W[w].clue}, ${letters(w)}`);
+    const left=u.filter((x,i)=>!bl[i]&&!x).length;if(!won)ctx.status(left?`${W.filter((_,k)=>full(k)).length} of ${W.length} answers filled`:'')};
+  const check=()=>{if(won||u.some((x,i)=>!bl[i]&&!x))return;const off=u.filter((x,i)=>!bl[i]&&x!==gr[i]).length;
+    if(off){ctx.status(off===1?'So close. One letter is off.':`The grid is full, but ${off} letters are off.`);ctx.fx('bad')}
+    else{won=true;gb.classList.add('won');ctx.win(aided?'Solved with a little help.':'Every clue, all your own work.',null,{noHint:!aided})}};
+  const go=w=>{dir=W[w].o;const e=W[w].cells.find(i=>!u[i]);sel=e??W[w].cells[0];draw()};
+  const step=d=>{const p=ORDER.indexOf(cur1());for(let k=1;k<=ORDER.length;k++){const w=ORDER[(p+d*k+ORDER.length*k)%ORDER.length];if(!full(w)||k===ORDER.length||W.every((_,x)=>full(x))){go(w);return}}};
+  const type=k=>{if(won)return;const w=W[cur1()],p=w.cells.indexOf(sel);
+    if(k){if(!rv[sel]){u[sel]=k;bad.delete(sel)}
+      const nx=w.cells.slice(p+1).find(i=>!u[i])??w.cells.find(i=>!u[i]);
+      if(nx!=null)sel=nx;else if(u.some((x,i)=>!bl[i]&&!x))step(1);else if(w.cells[p+1]!=null)sel=w.cells[p+1]}
+    else{if(u[sel]&&!rv[sel]){u[sel]='';bad.delete(sel)}else if(p>0){sel=w.cells[p-1];if(!rv[sel]){u[sel]='';bad.delete(sel)}}}
+    draw();check()};
+  const showList=v=>{list=v;xg.hidden=kb.hidden=v;ls.hidden=!v;if(!v)return;const w0=cur1();
+    ls.innerHTML=`<div class="hd"><b>All clues</b><button class="btn" data-a="grid">Back to the grid</button></div>`+[0,1].map(o=>`<h3>${o?'Down':'Across'}</h3><ol>${ORDER.filter(w=>W[w].o===o).map(w=>`<li><button data-w="${w}" class="${w===w0?'on':''}${full(w)?' full':''}"><b>${W[w].n}</b><span>${W[w].clue}</span><small>${full(w)?W[w].cells.map(i=>u[i]).join(''):W[w].cells.some(i=>u[i])?W[w].cells.map(i=>u[i]||'·').join(''):W[w].cells.length}</small></button></li>`).join('')}</ol>`).join('');scrollTo(0,0)};
+  const reveal=i=>{u[i]=gr[i];rv[i]=1;bad.delete(i);aided=true};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b||won)return;const d=b.dataset;
+    if(d.i!=null){const i=+d.i;if(i===sel)dir^=1;else sel=i;ctx.fx('tap');draw()}
+    else if(d.k!=null){type(d.k)}
+    else if(d.m!=null){if(d.m==='0'){dir^=1;draw()}else step(+d.m)}
+    else if(d.w!=null){showList(false);go(+d.w)}
+    else if(d.a==='list')showList(true);else if(d.a==='grid')showList(false);
+    else if(d.a==='check'){const f=range(N).filter(i=>u[i]&&!bl[i]);if(!f.length){ctx.status('Fill in some letters first.');return}
+      aided=true;bad=new Set(f.filter(i=>u[i]!==gr[i]));draw();ctx.status(bad.size?`${bad.size} letter${bad.size>1?'s':''} crossed out. Tap one to change it.`:'All correct so far.');ctx.fx(bad.size?'bad':'good')}};
+  if(S&&u.every((x,i)=>bl[i]||x===gr[i])){won=true;gb.classList.add('won')}
+  draw();
+  return{save:()=>({lv,qi,u,rv,sel,dir,aided}),
+    hint(dry){if(dry)return u.some(Boolean)?null:`Start with ${W[ORDER[0]].n} across: “${W[ORDER[0]].clue}”. It has ${letters(ORDER[0])}.`;
+      if(won)return null;if(list)showList(false);
+      let i=u[sel]===gr[sel]?W[cur1()].cells.find(j=>u[j]!==gr[j]):sel;if(i==null)i=range(N).find(j=>!bl[j]&&u[j]!==gr[j]);if(i==null)return null;
+      if(at[dir][i]!==cur1()&&!W[cur1()].cells.includes(i))dir=0;sel=i;reveal(i);const L=gr[i],w=W[cur1()],nx=w.cells.find(j=>!u[j]);mark([cells[i]]);if(nx!=null)sel=nx;draw();setTimeout(check,0);return `That letter is ${L}. It’s underlined so you can tell it was a hint.`},
+    key(e){const k=e.key;if(/^[a-z]$/i.test(k)&&!e.metaKey&&!e.ctrlKey&&!e.altKey)type(k.toUpperCase());else if(k==='Backspace'||k==='Delete')type('');
+      else if(k===' '){e.preventDefault();dir^=1;draw()}else if(k==='Enter'){e.preventDefault();step(e.shiftKey?-1:1)}
+      else{const m={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,-n],ArrowDown:[1,n]}[k];if(m){e.preventDefault();if(dir!==m[0]){dir=m[0]}else{let j=sel+m[1];while(j>=0&&j<N&&(m[0]||(j/n|0)===(sel/n|0))){if(!bl[j]){sel=j;break}j+=m[1]}}draw()}}}};
+}};
+
+const GAMES=[sudoku,sky,kakuro,binairo,hitori,nonogram,stars,slither,lights,mines,slide,hanoi,xword,crypto,connect,trivia];
 const GROUPS=['Numbers and logic','Shade and place','Classics','Words and trivia'];
 const byG=gi=>GAMES.filter(g=>g.grp===gi);
 const HOW={
+ xword:['Each numbered clue has an answer that runs across or down.','Tap a square to choose where to type. Tap it again to switch between across and down.','Letters are shared where words cross, so an answer you know helps with the ones you don’t.'],
  sudoku:['Every row, column and 3×3 box needs the digits 1 to 9, each exactly once.','Tap a square, then a number. Turn on Notes to pencil in options.','Start where a row, column or box is nearly full.'],
  sky:['Each row and column holds every height once, from 1 up to the grid size.','An edge clue counts the buildings you can see from that side. Taller ones hide shorter ones behind them.','A 1 means the tallest building stands right next to the clue.'],
  binairo:['Fill every square with a ring or a dot.','Each row and column has as many rings as dots, and never three of a kind in a line.','Two of a kind side by side? The squares either side must be the other kind.'],
@@ -2406,7 +2553,7 @@ const HOW={
  kakuro:['Every white run adds up to the clue on its left (across) or above it (down).','A digit can’t appear twice in the same run.','Small clues help most: 3 in two squares can only be 1 and 2.'],
  slither:['Draw one closed loop along the dotted lines.','Each number counts how many of its four sides the loop uses. A 0 means none.','The loop never branches, so every dot has either two lines or none.'],
  trivia:['Ten questions on all sorts of subjects.','Tap an answer to see if you were right.','Stuck? A hint takes away two wrong answers.']};
-const TIP={slide:'Try to get 1, 2 and 3 into the top row first.',crypto:'Look for one-letter words and common patterns like THE and AND.',connect:'Find the group you’re surest of first, then watch for red herrings.',trivia:'Go with your first instinct.',lights:'Press the light the guide points to.',mines:'Dig where the guide says it’s safe.'};
+const TIP={xword:'Skip any clue you’re not sure of. The crossing words will give you letters.',slide:'Try to get 1, 2 and 3 into the top row first.',crypto:'Look for one-letter words and common patterns like THE and AND.',connect:'Find the group you’re surest of first, then watch for red herrings.',trivia:'Go with your first instinct.',lights:'Press the light the guide points to.',mines:'Dig where the guide says it’s safe.'};
 GAMES.forEach(g=>{g.how=HOW[g.id];g.tip=TIP[g.id]});
 const ISSUE0=dayNum('2026-12-01');
 const issueNo=k=>dayNum(k)-ISSUE0+1;
@@ -2430,6 +2577,7 @@ const ICON=(()=>{
     mines:`<circle cx="24" cy="24" r="10.5"/><path d="M24 8v32M8 24h32M12.8 12.8l22.4 22.4M35.2 12.8L12.8 35.2" ${line} stroke-width="3"/>`,
     slide:r(8,8,15.4,15.4,F,2.4)+r(24.6,8,15.4,15.4,F,2.4)+r(8,24.6,15.4,15.4,F,2.4)+t(15.7,20.6,1,14)+t(32.3,20.6,2,14)+t(15.7,37.2,3,14)+`<rect x="25.4" y="25.4" width="13.8" height="13.8" rx="2" ${line} stroke-width="1.5" stroke-dasharray="2.4 2.8"/>`,
     hanoi:r(22.4,8,3.2,28,F,1.6)+r(17,14,14,7,1,3.5)+r(12.5,22.7,23,7,1,3.5)+r(8,31.4,32,7,1,3.5),
+    xword:nine((x,y,i)=>r(x,y,10,10,[0,8].includes(i)?1:F)+([3,4,5].includes(i)?t(x+5,y+8.6,'YES'[i-3],10):'')),
     crypto:t(16,25,'A',21)+t(33,25,'?',21)+r(9,28.5,14,2.4,1,1)+r(26,28.5,14,2.4,1,1)+t(16,40.5,'Q',10)+t(33,40.5,'X',10),
     connect:range(16).map(i=>r(8+(i%4)*8.3,9+(i/4|0)*7.9,7.1,6.3,i>3&&i<8?1:F,1.4)).join(''),
     trivia:`<path d="M15.5 17.5a8.7 8.7 0 1 1 13.4 7.3c-3.200 2.100-4.900 3.700-4.900 7" ${line} stroke-width="5.600"/><circle cx="24" cy="38.200" r="3.300"/>`};
@@ -2444,10 +2592,10 @@ const CHEV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const G=id=>GAMES.find(g=>g.id===id);
 
 /* ---------- daily ---------- */
-const dailySet=k=>{const d=dayNum(k),L=[...byG(0),...byG(1)],C=byG(2),W=byG(3);return [L[d%L.length].id,C[d%C.length].id,W[(d+1)%W.length].id]};
+const dailySet=k=>{const d=dayNum(k),L=[...byG(0),...byG(1)],C=byG(2),w=k<XW0?['crypto','connect','trivia'][(d+1)%3]:['xword','crypto','connect','trivia'][(d-dayNum(XW0))%4];return [L[d%L.length].id,C[d%C.length].id,w]};
 const wkNum=k=>Math.floor((dayNum(k)+3)/7);
 const wkey=()=>'w'+wkNum(today());
-const weekSet=k=>shuf(GAMES.map(g=>g.id),seeded('week|'+k)).slice(0,5);
+const weekSet=k=>shuf(GAMES.map(g=>g.id).filter(id=>id!=='xword'||+k.slice(1)>wkNum(XW0)),seeded('week|'+k)).slice(0,5);
 const weekAll=()=>{const k=wkey(),d=(stats.weekly||{})[k]||{};return weekSet(k).every(id=>d[id]&&d[id].ok)};
 const unlocked=(g,i)=>!g.levels||i===0||!!(((stats[g.id]||{}).bestBy||{})[i-1]);
 const dayDone=k=>{const d=stats.daily&&stats.daily[k];return !!d&&dailySet(k).every(id=>d[id])};
@@ -2474,6 +2622,7 @@ const BADGES=[
  {id:'slideBig',n:'Tile shuffler',h:'Solve the 5×5 Fifteen.',s:'hex',c:'mus',g:'tiles',test:ev=>ok(ev,'slide',2)},
  {id:'hanoi',n:'Monk’s patience',h:'Solve Tower of Hanoi in the fewest moves, with 5 discs or more.',s:'shield',c:'cob',g:'tower',test:ev=>ok(ev,'hanoi',1)&&ev.f.perfect},
  {id:'crypto',n:'Codebreaker',h:'Crack a Hard cryptogram without hints.',s:'circle',c:'tom',t:'A?',test:ev=>ok(ev,'crypto',2)&&ev.f.noHint},
+ {id:'xword',n:'Wordsmith',h:'Finish a 9×9 Crossword without any help.',s:'shield',c:'tea',t:'W',test:ev=>ok(ev,'xword',2)&&ev.f.noHint},
  {id:'connect',n:'Clean sweep',h:'Find all four groups with no mistakes.',s:'seal',c:'mus',g:'four',test:ev=>ok(ev,'connect')&&ev.f.clean},
  {id:'trivia',n:'Know-it-all',h:'Score 10 out of 10 in Trivia.',s:'hex',c:'tea',t:'10',test:ev=>ok(ev,'trivia')&&ev.f.score===10},
  {id:'sky',n:'Skyline',h:'Solve a 6×6 Skyscrapers.',s:'hex',c:'mus',g:'city',test:ev=>ok(ev,'sky',2)},
@@ -2611,13 +2760,13 @@ function renderClosing(){const k=closeK||today(),set=dailySet(k),dd=(stats.daily
 const favs=()=>(stats.fav||[]).filter(G);
 function renderCont(){const o=contItems().filter(x=>x[1]!=='daily').sort((a,b)=>(b[2].at||0)-(a[2].at||0))[0],w=$('#contWrap');w.hidden=!o;if(!o)return;
   const [id,m,sv]=o,g=G(id);w.innerHTML=row(g,{attr:`data-cg="${id}" data-cm="${m}"`,sub:`${m==='weekly'?'Weekly challenge':g.levels[sv.lv]||''} · ${fmt(sv.sec||0)}`,right:'<span class="pill">Continue</span>'})}
-const BRIEF={sudoku:'Digits one to nine',sky:'Read the skyline',kakuro:'A crossword of sums',binairo:'Rings and dots',hitori:'Shade the repeats',nonogram:'Paint by numbers',stars:'One star per row',slither:'Draw one loop',lights:'Switch them all off',mines:'Clear the field',slide:'Put them in order',hanoi:'Move the tower',crypto:'Crack the cipher',connect:'Four hidden groups',trivia:'Ten questions'};
+const BRIEF={xword:'Across and down',sudoku:'Digits one to nine',sky:'Read the skyline',kakuro:'A crossword of sums',binairo:'Rings and dots',hitori:'Shade the repeats',nonogram:'Paint by numbers',stars:'One star per row',slither:'Draw one loop',lights:'Switch them all off',mines:'Clear the field',slide:'Put them in order',hanoi:'Move the tower',crypto:'Crack the cipher',connect:'Four hidden groups',trivia:'Ten questions'};
 const libTile=(g,i,a)=>{const s=stats[g.id]||{},wide=a.length%2&&i===a.length-1;
   return tile(g,{cls:wide?'span':'',attr:`data-g="${g.id}"`,sub:s.solved?(g.id==='trivia'?(s.top!=null?`Best ${s.top}/10`:`${s.solved} played`):s.best?`Best ${fmt(s.best)}`:`${s.solved} solved`):BRIEF[g.id],end:pips(g)})};
 function renderLibrary(){renderCont();const f=favs().map(G);
   $('#shelfs').innerHTML=(f.length?`<h2 class="gh">Favourites</h2><div class="tiles">${f.map(libTile).join('')}</div>`:'')+GROUPS.map((gn,gi)=>{const a=byG(gi).filter(g=>!f.includes(g));return a.length?`<h2 class="gh">${gn}</h2><div class="tiles">${a.map(libTile).join('')}</div>`:''}).join('')}
 /* rough times in seconds per level; your own best replaces the guess */
-const EST={sudoku:[300,600,1200],sky:[90,240,480],kakuro:[240,600,900],binairo:[90,240,480],hitori:[90,180,420],nonogram:[60,240,480],stars:[60,240,600],slither:[120,300,480],lights:[60,120,300],mines:[45,120,300],slide:[60,240,600],hanoi:[20,90,300],crypto:[180,300,420],connect:[120,240],trivia:[90,90,90]};
+const EST={xword:[100,300,660],sudoku:[300,600,1200],sky:[90,240,480],kakuro:[240,600,900],binairo:[90,240,480],hitori:[90,180,420],nonogram:[60,240,480],stars:[60,240,600],slither:[120,300,480],lights:[60,120,300],mines:[45,120,300],slide:[60,240,600],hanoi:[20,90,300],crypto:[180,300,420],connect:[120,240],trivia:[90,90,90]};
 let lastPick='';
 function quick(min){const all=GAMES.flatMap(g=>g.levels.map((_,l)=>{const b=g.id!=='trivia'&&((stats[g.id]||{}).bestBy||{})[l];return{id:g.id,l,t:b?b*1.4:EST[g.id][l]}})).filter(x=>unlocked(G(x.id),x.l)&&x.id!==lastPick);
   const [lo,hi]={2:[0,150],5:[150,390],10:[390,1e9]}[min];let a=all.filter(x=>x.t>lo&&x.t<=hi);
@@ -2697,7 +2846,7 @@ const mkey=()=>mode==='daily'?dday:mode==='archive'?'a'+adk:mode==='weekly'?wkey
 const skey=()=>`pt-save-${cur.id}-${mkey()}`;
 const lvNow=()=>{if(!cur.levels||mode==='learn')return 0;if(mode==='daily'||mode==='archive')return 1;if(mode==='weekly')return 2;let l=Math.min(st(cur.id).lv||0,cur.levels.length-1);while(l>0&&!unlocked(cur,l))l--;return l};
 const elapsed=()=>done?doneSec:(Date.now()-t0)/1000|0;
-let base='';const sig=o=>JSON.stringify({...o,sel:0,words:0});
+let base='';const sig=o=>JSON.stringify({...o,sel:0,dir:0,words:0});
 function persist(){if(!cur||!inst.save||!touched||mode==='learn')return;if(done&&mode==='free')return;try{if(!done&&sig(inst.save())===base){store(skey(),null);return}store(skey(),{at:Date.now(),lv:lvNow(),sec:elapsed(),done,res,hn,st:inst.save()})}catch(e){}}
 const sched=e=>{if(e&&e.type)lastHint='';if(mode==='learn')setTimeout(coachLive,200);touched=true;clearTimeout(saveT);saveT=setTimeout(persist,250)};
 function bestLine(){const s=stats[cur.id]||{},b=s.bestBy&&s.bestBy[lvNow()];$('#best').textContent=cur.id==='trivia'?(s.top!=null?`top ${s.top}/10`:''):(b?`best ${fmt(b)}`:'')}
@@ -3611,7 +3760,7 @@ const tidy=()=>{const tv=stats.trivia;if(tv&&tv.solved&&!(tv.bestBy||{})[0]){tv.
     if(!v||(t==='free'&&v.at&&v.at<old)||(/^\d{4}/.test(t)&&t<y)||(/^w\d/.test(t)&&t!==w))store(k,null)})}catch(e){}};
 const boot=d=>{tidy();applyOpts();show('home');if(!(stats.opt||{}).hello&&!total()&&!GAMES.some(g=>(stats[g.id]||{}).played)&&!(d&&d.view==='play'))hello(0);if(d&&d.view==='play'&&d.game)open(d.game,d.mode||(d.daily?'daily':'free'),d.adk);else if(d&&d.view==='archive')show('archive');else if(d&&d.view==='detail'&&d.did)showDetail(d.did);else if(d&&(d.view==='stats'||d.view==='badges'))show(d.view)};
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
-const VER='13';$('#ver').textContent=`Version ${VER}`;
+const VER='14';$('#ver').textContent=`Version ${VER}`;
 let fresh=false;const swap=()=>{if(fresh&&['home','library','archive','stats','badges'].includes(view)&&$('#hello').hidden&&$('#setSheet').hidden&&$('#issueSheet').hidden)location.reload()};
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}});

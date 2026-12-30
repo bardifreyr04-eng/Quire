@@ -1,7 +1,7 @@
 {
   "name": "Quire",
   "short_name": "Quire",
-  "description": "A daily puzzle paper: fifteen logic, classic and word puzzles in one place.",
+  "description": "A daily puzzle paper: sixteen logic, classic and word puzzles in one place.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
